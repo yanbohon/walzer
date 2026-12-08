@@ -20,6 +20,7 @@ const NAMES = new RegExp(`${JS_NAME}|${HS_NAME}`, "i");
 /** Markdown documentation files that may name the two libraries freely. */
 const isDoc = (path: string) =>
   path === "README.md" ||
+  path === "README.zh-CN.md" ||
   path === "CONTRIBUTING.md" ||
   path === "AGENTS.md" ||
   /^docs\/[^/]+\.md$/.test(path);

@@ -1,5 +1,6 @@
-// Full Throttle：Vibe42 三十秒像素科技发布片的配乐，128 BPM × 16 小节，只播一遍。
-// 移植自 yanbohon/movie8 的 audio/music（theme.py 的和声与动机、score.py 的编排）。
+// Full Throttle：Vibe42 三十秒像素科技发布片的配乐和音效，128 BPM × 16 小节，只播一遍。
+// 移植自 yanbohon/movie8：audio/music（theme.py 的和声与动机、score.py 的编排）和
+// audio/visual_events.json 的 296 个画面事件（打字、计时器、中继塔、推送、电弧、砸字、光束……）。
 // 0–2 深夜前奏 · 2 追城 · 3 车厢 · 4–7 主律动与芯片主旋律（6 进隧道，7 日出）
 // 8–9 铺垫 · 10–13 落拍，主旋律高八度 · 14–15 logo：F# 大三和弦与钟琴「声音 logo」。
 import { chord, n, note, rand, s, saw, setcpm, song, stack } from "walzerjs";
@@ -20,7 +21,7 @@ const motifHigh = `[c#6@3 c#6@3 e6@2 a6@3 g#6@3 e6@2] [f#6@6 e6@2 b5@8]
   [c#6@3 c#6@3 e6@2 a6@3 b6@3 c#7@2] [b6@6 a6@2 g#6@8]`;
 
 // 前奏：F#m(add9) 暗色滤波 pad 慢慢打开，第 3 小节换 E(add9) 闷在车厢里。
-const intro = note(`<[f#3,c#4,g#4,a4]!3 [e3,b3,f#4,g#4] ~!12>`)
+const introPad = note(`<[f#3,c#4,g#4,a4]!3 [e3,b3,f#4,g#4] ~!12>`)
   .s("sawtooth").unison(3).detune(0.12).spread(0.6).adsr(".9:.3:1:.35")
   .lpf("<420 700 1300 900>").lpq(2).gain(0.34).room(0.4)
   .during("0-4");
@@ -35,6 +36,9 @@ const heart = note("<[f#1 f#1 ~@6]*2 [f#1 f#1 ~@2]*4>").s("sine")
   .penv(7).pdecay(0.05).adsr(".003:.22:0:.1")
   .shape(0.2).gain(0.9).during("0-2");
 
+// 前奏三件合成一条音轨（一首歌最多 32 条音轨）。
+const intro = stack(introPad, tick, heart);
+
 // 底鼓：第 2 小节四踩，车厢里抽掉，主律动四踩，第 8 小节半速，第 9 小节让给军鼓滚奏。
 const kicks = "<~!2 x*4 ~ x*4!4 [x ~ x ~] ~ x*4!4 [x ~ ~ ~] ~>";
 const kick = stack(
@@ -46,26 +50,26 @@ const kick = stack(
 // 拍手：主律动 2、4 拍；第 12 小节只留第 4 拍，第 13 小节回到 2、4 拍。
 const clap = stack(
   s(`<~!4 [~ cp ~ cp]!4 ~!2 [~ cp ~ cp]!2 [~ ~ ~ cp] [~ cp ~ cp] ~!2>`)
-    .gain(0.62),
+    .gain(0.53),
   s(`<~!4 [~ sd ~ sd]!4 ~!2 [~ sd ~ sd]!2 [~ ~ ~ sd] [~ sd ~ sd] ~!2>`)
-    .hpf(400).gain(0.3),
+    .hpf(400).gain(0.26),
 ).room(0.25).lpf(tunnel);
 
 // 镲片：闭镲 16 分、反拍开镲。
 const hats = stack(
-  s("hh*16").velocity("[1 .45 .7 .5]*4").hpf(5000).gain(0.5)
+  s("<hh*16!12 hh*8!2 ~!2>").velocity("[1 .45 .7 .5]*4").hpf(5000).gain(0.43)
     .pan(rand.range(0.4, 0.62)),
-  s("[~ oh]*4").cut(1).hpf(3000).gain(0.4),
+  s("[~ oh]*4").cut(1).hpf(3000).gain(0.34),
 ).lpf(tunnel).during("2-3 4-9 10-14");
 
 // 军鼓滚奏：车厢里 8 分 → 16 分 → 32 分；铺垫段再滚一遍，落拍前留半拍空白；最后吸进 logo。
 const roll = s(`<~!3 [~ ~ sd*2 [sd*4 sd*8]] ~!4 sd*8 [sd*8 [sd*12@3 ~]]
   ~!3 [~ ~ sd*4 sd*8] ~!2>`).velocity(saw.range(0.35, 1)).hpf(180)
-  .gain(0.55).room(0.3);
+  .gain(0.48).room(0.3);
 
 // 吊镲：追城、第一个大重拍、隧道、日出、两记齐奏砸字、落拍、太空段、logo。
 const crash = s("<~!2 cr ~ cr ~ cr cr ~ [~ ~ cr cr] cr ~ cr cr cr ~>")
-  .hpf(300).gain(0.55).room(0.35);
+  .hpf(300).gain(0.48).room(0.35);
 
 // 大重拍与落拍、logo 的 sub drop：从和弦根音往下潜一个八度。
 const drop = note("<~!4 f#2 ~!5 a2 ~!3 f#2 ~>").s("sine").penv(-12)
@@ -83,73 +87,174 @@ const riser = stack(
 // 低音：sub 在反拍 8 分，三角波 8 分八度跳；第 9 小节三角波 16 分，落拍前收住。
 const sub = note(`<~!2 [~ f#1]*4 [~ e1]*4 [~ f#1]*4 [~ d1]*4 [~ a1]*4
   [~ e1]*4 [~ d1]*4 ~ [~ a1]*4 [~ e1]*4 [~ f#1]*4 [[~ d1]*2 [~ e1]*2] ~!2>`)
-  .s("sine").adsr(".004:.1:.8:.03").clip(0.92).shape(0.15).gain(0.75)
+  .s("sine").adsr(".004:.1:.8:.03").clip(0.92).shape(0.15).gain(1.3)
   .lpf(tunnel).duck(0.35, 0.12);
 const tri = note(`<~!2 [f#2 f#3]*4 [e2 e3]*4 [f#2 f#3]*4 [d2 d3]*4
   [a2 a3]*4 [e2 e3]*4 [d2 d3]*4 [[e2 e3]*4 ~] [a2 a3]*4 [e2 e3]*4
   [f#2 f#3]*4 [[d2 d3]*2 [e2 e3]*2] ~!2>`).s("triangle").crush(4)
-  .adsr(".002:.12:.4:.03").clip(0.8).gain(0.4)
+  .adsr(".002:.12:.4:.03").clip(0.8).gain(0.72)
   .lpf("<16000!3 600 16000!2 [16000 700@3] 16000!9>").duck(0.3, 0.12);
 
 // 琶音：16 分脉冲波，追城和铺垫在低处往上爬，主律动和落拍在高处闪烁。
 const arpLow = n(`<~!2 [0 1 2 3 4 5 4 3]*2!2 ~!4 [0 1 2 3 4 5 6 7]*2
   [[0 1 2 3 4 5 6 7] ~] ~!6>`).chord(changes).dict("triads").mode("root")
   .anchor("f#4").voicing().s("pulse").pw(0.75).adsr(".002:.085:0:.02")
-  .gain(0.3).pan(rand.range(0.32, 0.68))
+  .gain(0.8).pan(rand.range(0.32, 0.68))
   .lpf("<16000!3 1200 16000!12>");
 const arpHigh = n(`<~!4 [0 1 2 3 4 5 4 3]*2!4 ~!2 [0 1 2 3 4 5 4 3]*2!4
   ~!2>`).chord(changes).dict("triads").mode("root").anchor("f#5")
-  .voicing().s("pulse").pw(0.75).adsr(".002:.07:0:.02").gain(0.2)
+  .voicing().s("pulse").pw(0.75).adsr(".002:.07:0:.02").gain(0.6)
   .pan(rand.range(0.25, 0.75)).lpf(tunnel).delay(0.18).delaysync(3 / 16)
   .delayfb(0.3);
 
+const arp = stack(arpLow, arpHigh);
+
 // 和弦：主律动的柔和 pad，日出的 E 大三和弦，铺垫的 supersaw 渐开，太空段的宽 pad。
-const pad = chord(changes).voicing().s("sawtooth").unison(3).detune(0.1)
-  .spread(0.7).adsr(".02:.3:.8:.2").lpf(tunnel).lpq(1).gain(0.2)
+const padA = chord(changes).voicing().s("sawtooth").unison(3).detune(0.1)
+  .spread(0.7).adsr(".02:.3:.8:.2").lpf(tunnel).lpq(1).gain(0.24)
   .room(0.35).during("4-7");
 const sunrise = note("<~!7 [e3,b3,e4,g#4,b4] ~!8>").s("supersaw").unison(7)
-  .detune(0.2).spread(0.9).adsr(".004:.9:.55:.3").lpf(6000).gain(0.3)
+  .detune(0.2).spread(0.9).adsr(".004:.9:.55:.3").lpf(6000).gain(0.4)
   .room(0.5);
 const build = note("<~!8 [d3,a3,d4,f#4] [[e3,b3,e4,g#4]@7 ~] ~!6>")
   .s("supersaw").unison(7).detune(0.18).spread(0.9).adsr(".08:2:.9:.05")
-  .lpf("<600!9 2400 600!6>").lpenv(2.5).lpattack(1.8).gain(0.26);
+  .lpf("<600!9 2400 600!6>").lpenv(2.5).lpattack(1.8).gain(0.3);
 const space = chord(changes).voicing().s("supersaw").unison(7).detune(0.25)
-  .spread(1).adsr(".25:.5:.85:.15").lpf(2600).chorus(0.3).gain(0.22)
+  .spread(1).adsr(".25:.5:.85:.15").lpf(2600).chorus(0.3).gain(0.35)
   .room(0.6).during("12-14");
+
+// logo：F# 大三和弦的延音和弦，落在主和弦上自然衰减。
+const logoChord = note("<~!14 [f#2,f#3,c#4,f#4,a#4,c#5] ~>").s("supersaw")
+  .unison(7).detune(0.2).spread(1).adsr(".004:1.2:.6:2.5").clip(2)
+  .lpf(5200).gain(0.4).room(0.6);
+
+// 所有持续的和弦层合成一条音轨。
+const chords = stack(padA, sunrise, build, space, logoChord);
 
 // 砸字齐奏（第 9 小节第 3、4 拍）和落拍按动机节奏砸的 supersaw 和弦。
 const stabs = chord(changes).voicing().struct(`<~!9 [~ ~ x x]
   [x@3 x@3 x@2 x@3 x@3 x@2] [x@6 x@2 x@8] ~!4>`).s("supersaw").unison(7)
   .detune(0.2).spread(0.9).adsr(".003:.18:.62:.12").clip(0.86).lpf(5000)
-  .gain(0.32).room(0.3);
+  .gain(0.72).room(0.3);
 
-// 主旋律：第一次是 25% 脉冲波芯片音色，第二次高八度换 supersaw，叠一层脉冲波。
-const chip = note(`<~!4 ${motif} ~!8>`).s("pulse").pw(0.5)
-  .adsr(".004:.1:.75:.08").vib("6:0.08").lpf(tunnel).gain(0.36)
-  .delay(0.2).delaysync(3 / 16).delayfb(0.3).room(0.25);
+// 主旋律第一次（芯片音色）：25% 脉冲波带慢速脉宽摆动，叠一层失谐 7 音分的 50% 方波加厚，
+// 每个音只占 88%，略带断奏；第二次高八度：supersaw + 25% 脉冲波 + 低八度方波，逐音滤波包络。
+const chipLine = note(`<~!4 ${motif} ~!8>`);
+const chip = stack(
+  chipLine.s("pulse").pw(0.5).pwrate(0.9).pwsweep(0.12),
+  chipLine.add(note(0.07)).s("square").velocity(0.35),
+).adsr(".003:.18:.72:.05").clip(0.88).hpf(150)
+  .lpf("<7000!6 [7000 700@3] 7000!9>").pan(0.46).gain(1.5)
+  .delay(0.22).delaysync(3 / 16).delayfb(0.32).room(0.2);
+const leadLine = note(`<~!10 ${motifHigh} [f#6@10 ~@6] ~>`);
 const lead = stack(
-  note(`<~!10 ${motifHigh} ~!2>`).s("supersaw").unison(5).detune(0.15)
-    .spread(0.6).adsr(".005:.2:.8:.15").lpf(7000).gain(0.3),
-  note(`<~!10 ${motifHigh} ~!2>`).s("pulse").pw(0.5).adsr(".004:.1:.7:.1")
-    .gain(0.14),
-).delay(0.22).delaysync(3 / 16).delayfb(0.35).room(0.35);
+  leadLine.s("supersaw").unison(7).detune(0.16).spread(0.7),
+  leadLine.s("pulse").pw(0.5).velocity(0.45),
+  leadLine.add(note(-12)).s("square").velocity(0.3),
+).adsr(".004:.3:.8:.12").clip(0.92).lpf(4200).lpenv(1.2).lpdecay(0.22)
+  .hpf(180).gain(1).delay(0.22).delaysync(3 / 16).delayfb(0.32).room(0.2);
 
-// 钟琴：日出的上行闪光、全城亮起的琶音瀑布，片尾「声音 logo」A#5 A#5 C#6 → F#6。
-const bells = note(`<~!7 [e6 g#6 b6 e7 ~@12] ~!3
-  [[e6 g#6 b6 e7 g#6 b6 e7 g#7 b6 e7 g#7 b7]@3 ~] ~!2
-  [~@8 a#5@3 a#5@3 c#6@2] f#6>`).s("bell").gain(0.42).pan(0.58)
+// 钟琴：日出的上行闪光，片尾「声音 logo」A#5 A#5 C#6 → F#6。
+const bells = note(`<~!7 [e6 g#6 b6 e7 ~@12] ~!6 [~@8 a#5@3 a#5@3 c#6@2] f#6>`).s("bell").gain(0.42).pan(0.58)
   .delay(0.25).delaysync(3 / 16).delayfb(0.35).room(0.55);
 
-// logo：F# 大三和弦的延音和弦，落在主和弦上自然衰减。
-const logo = note("<~!14 [f#2,f#3,c#4,f#4,a#4,c#5] ~>").s("supersaw")
-  .unison(7).detune(0.2).spread(1).adsr(".004:1.2:.6:2.5").clip(2)
-  .lpf(5200).gain(0.32).room(0.6);
+/* ---------- 音效：照 movie8 的画面事件逐条对位 ---------- */
 
+// 把 [秒, 值, …] 清单排成 16 小节的模式：每小节 1875 毫秒，用 @ 权重精确到毫秒。
+// `v` 是列号（取每条的第 v 项）或者一个固定值；同一毫秒的几条叠成和弦。
+// 这里的字符串都用单引号：双引号字符串会被当成迷你记法模式。
+const at = (cues, v = 1) => {
+  const bars = Array.from({ length: 16 }, () => ({}));
+  for (const cue of cues) {
+    const ms = Math.round(cue[0] * 1000);
+    const bar = Math.min(15, Math.floor(ms / 1875));
+    const pos = ms - bar * 1875;
+    const value = typeof v === 'number' ? cue[v] : v;
+    const slot = bars[bar];
+    slot[pos] = slot[pos] === undefined ? `${value}` : `${slot[pos]},${value}`;
+  }
+  const steps = (slot) => {
+    const list = Object.keys(slot).map((k) => [Number(k), slot[k]]);
+    list.sort((a, b) => a[0] - b[0]);
+    if (!list.length) return '~';
+    const parts = list[0][0] > 0 ? [`~@${list[0][0]}`] : [];
+    list.forEach(([pos, value], i) => {
+      const end = i + 1 < list.length ? list[i + 1][0] : 1875;
+      parts.push(`[${value}]@${end - pos}`);
+    });
+    return `[${parts.join(' ')}]`;
+  };
+  return `<${bars.map(steps).join(' ')}>`;
+};
+
+const ticksCues = [[1.0,'f#6',0.5],[1.183,'f#6',0.53],[1.35,'g6',0.55],[1.5,'g6',0.57],[1.633,'g#6',0.6],[1.75,'g#6',0.62],[1.867,'a6',0.65],[1.967,'a6',0.68],[2.067,'a#6',0.7],[2.15,'a#6',0.72],[2.233,'b6',0.75],[2.317,'b6',0.78],[2.383,'c7',0.8],[2.45,'c7',0.82],[2.517,'c#7',0.85],[2.567,'c#7',0.88],[2.617,'d7',0.9],[2.667,'d7',0.93],[2.717,'d#7',0.95],[2.767,'d#7',0.98]];
+const typingCues = [[0.3,'e6',0.73],[0.317,'f#6',0.78],[0.333,'e6',0.74],[0.35,'c#6',0.9],[0.367,'e6',0.73],[0.383,'e6',0.71],[0.417,'c#6',0.77],[0.433,'e6',0.88],[0.45,'f#6',0.76],[0.467,'f#6',0.91],[0.483,'f#6',0.77],[0.517,'f#6',0.78],[0.533,'e6',0.93],[0.55,'c#6',0.91],[0.567,'c#6',0.78],[0.6,'b5',0.99],[0.617,'b5',0.73],[0.633,'b5',0.73],[0.65,'b5',0.88],[0.667,'a5',0.92],[0.703,'b5',0.74],[9.659,'b5',0.72],[9.666,'b5',0.95],[9.673,'c#6',0.97],[9.679,'c#6',0.87],[9.686,'e6',0.72],[9.693,'f#6',0.77],[9.706,'f#6',1.0],[9.713,'e6',0.96],[9.719,'e6',0.78],[9.726,'f#6',0.95],[9.739,'e6',0.81],[9.746,'c#6',0.9],[9.753,'e6',0.98],[9.759,'f#6',0.72],[9.766,'f#6',0.75],[9.773,'f#6',0.77],[10.152,'f#6',0.81],[10.159,'f#6',0.91],[10.166,'e6',0.91],[10.179,'c#6',0.77],[10.186,'b5',0.94],[10.193,'b5',0.78],[10.199,'a5',0.97],[10.213,'b5',0.96],[10.219,'b5',0.76],[10.226,'b5',0.82],[10.232,'c#6',0.84],[10.239,'c#6',0.74],[10.246,'e6',0.87],[10.259,'e6',0.92],[10.266,'e6',0.97],[10.273,'e6',0.81],[10.279,'c#6',0.85],[11.484,'b5',0.93],[11.719,'a5',0.75],[11.953,'f#5',0.94],[12.188,'f#5',0.88],[12.422,'f#5',0.86],[12.656,'f#5',0.93],[12.891,'f#5',0.73],[13.125,'f#5',0.75],[13.359,'f#5',0.99],[13.594,'a5',0.78],[13.828,'b5',0.93],[14.062,'c#6',0.97],[14.297,'e6',0.79],[23.688,'f#6',0.85],[23.808,'e6',0.75],[24.445,'c#6',0.86],[24.525,'e6',0.98],[26.719,'f#6',0.8],[26.741,'e6',0.73],[26.764,'e6',0.96],[26.787,'e6',0.77],[26.81,'c#6',0.96],[26.832,'b5',0.73],[26.878,'b5',0.94],[26.901,'c#6',0.93],[26.923,'b5',0.9],[26.946,'c#6',0.75],[26.991,'e6',0.96],[27.014,'e6',0.99],[27.037,'f#6',0.93],[27.06,'f#6',0.76],[27.105,'f#6',0.82],[27.128,'f#6',0.89],[27.151,'f#6',0.97],[27.173,'f#6',0.74],[27.188,'e6',0.72],[27.196,'c#6',0.88],[27.21,'b5',0.88],[27.219,'a5',0.72],[27.241,'b5',0.72],[27.256,'a5',0.97],[27.264,'a5',0.72],[27.278,'f#5',0.78],[27.287,'f#5',0.76],[27.301,'f#5',0.92],[27.31,'a5',0.87],[27.324,'f#5',0.94],[27.369,'f#5',0.76],[27.392,'f#5',0.9],[27.415,'f#5',0.83],[27.438,'f#5',0.96],[27.46,'f#5',0.9],[27.483,'a5',0.73],[27.506,'a5',0.92],[27.528,'f#5',0.77],[27.574,'f#5',0.86],[27.597,'f#5',0.83],[27.619,'f#5',0.84],[27.642,'f#5',0.83],[27.688,'a5',0.73],[27.71,'b5',1.0],[27.733,'a5',0.99],[27.756,'f#5',0.75],[27.778,'f#5',0.84],[27.801,'f#5',0.97],[27.824,'f#5',0.81],[27.847,'f#5',0.78],[27.869,'f#5',0.79],[28.594,'a5',0.99]];
+const clicksCues = [[0.0,'white',0.6],[0.117,'white',0.14],[0.234,'white',0.14],[0.703,'white',0.6],[0.748,'white',0.6],[0.938,'white',0.6],[1.406,'white',0.14],[6.094,'white',0.6],[6.244,'white',0.6],[6.797,'white',1.0],[7.5,'white',1.0],[7.54,'white',0.6],[7.969,'white',0.6],[8.203,'white',0.6],[9.375,'white',0.6],[11.27,'white',0.6],[11.836,'white',0.14],[11.953,'white',0.14],[12.07,'white',0.14],[14.531,'white',0.6],[28.125,'white',0.6]];
+const popsCues = [[0.783,'c#5',0.7],[2.933,'c#5',0.7],[6.997,'e5',0.32],[7.5,'c#5',0.7],[9.844,'d5',0.7],[15.0,'f#5',0.8],[15.469,'g#5',0.8],[15.938,'a5',0.8],[16.406,'b5',0.8],[16.875,'c#6',0.8],[17.109,'d6',0.8],[17.344,'e6',0.8],[17.578,'f#6',0.8],[18.88,'a5',0.7],[19.349,'a5',0.7],[19.817,'a5',0.7]];
+const pingsCues = [[4.219,'c#6',0.85],[4.688,'f#6',0.85],[5.156,'a6',0.85],[7.909,'c#6',0.85],[12.656,'c#6',0.85],[24.375,'[d6,f#6,a6]',0.85],[24.844,'d6',0.38]];
+const chimesCues = [[6.094,'b5',0.8],[6.152,'e6',0.8],[9.609,'d6',0.8],[9.668,'f#6',0.8],[9.727,'a6',0.8],[9.785,'d7',0.8],[10.781,'[f#6,a6]',0.8],[13.145,'[g#6,b6]',0.36],[22.3,'[g#6,b6]',0.8],[26.699,'[f#7,c#8]',0.7]];
+const sparklesCues = [[5.356,'f#6',0.16],[5.984,'g#6',0.4],[7.969,'f#6',0.4],[11.836,'f#6',0.08],[11.953,'f#6',0.08],[12.07,'f#6',0.08],[12.188,'f#6',0.08],[12.305,'f#6',0.08],[12.422,'f#6',0.08],[12.539,'f#6',0.08],[12.656,'f#6',0.08],[12.773,'f#6',0.08],[12.891,'f#6',0.08],[13.008,'f#6',0.08],[15.1,'f#6',0.4],[15.569,'f#6',0.4],[16.038,'f#6',0.4],[16.506,'f#6',0.4],[16.975,'g#6',0.4],[17.209,'g#6',0.4],[17.444,'g#6',0.4],[17.678,'g#6',0.4],[20.685,'e5',0.45],[20.737,'g#5',0.45],[20.789,'b5',0.45],[20.84,'e6',0.45],[20.892,'g#6',0.45],[20.944,'b6',0.45],[20.996,'e7',0.45],[21.047,'g#7',0.45],[21.099,'b7',0.45],[21.151,'e8',0.45],[21.203,'e5',0.45],[21.255,'g#5',0.45],[21.306,'b5',0.45],[21.358,'e6',0.45],[21.41,'g#6',0.45],[21.462,'b6',0.45],[21.514,'e7',0.45],[21.565,'g#7',0.45],[21.617,'b7',0.45],[21.669,'e8',0.45],[21.721,'e5',0.45],[21.772,'g#5',0.45],[21.824,'b5',0.45],[21.876,'e6',0.45],[21.928,'g#6',0.45],[21.98,'b6',0.45],[22.031,'e7',0.45],[22.75,'f#6',0.18],[23.438,'f#6',0.4],[26.05,'g#6',0.18],[26.217,'g#6',0.18]];
+const whooshesCues = [[1.406,'pink',0.08,0.84,0.7],[2.933,'pink',0.08,0.244,0.7],[3.311,'pink',0.08,0.307,0.7],[3.75,'pink',0.08,0.245,0.7],[3.97,'pink',0.08,0.245,0.35],[4.449,'pink',0.08,0.245,0.49],[5.625,'pink',0.08,0.245,0.7],[5.859,'pink',0.037,0.087,0.7],[6.417,'pink',0.186,0.124,0.35],[6.817,'pink',0.045,0.105,0.32],[7.14,'pink',0.174,0.116,0.35],[7.809,'pink',0.06,0.14,0.7],[10.312,'pink',0.08,0.245,0.7],[11.25,'pink',0.08,0.245,0.7],[18.516,'pink',0.187,0.05,0.7],[18.75,'pink',0.08,0.245,0.7],[22.151,'pink',0.08,0.245,0.7],[22.5,'pink',0.08,0.656,0.7],[25.312,'pink',0.297,0.05,0.7],[26.27,'pink',0.08,0.245,0.7]];
+const risersCues = [[0.938,'white',1.862,0.6],[7.659,'white',0.075,0.6],[10.332,'white',0.34,0.6],[11.599,'white',0.3,0.6],[13.025,'white',0.3,0.6],[18.566,'white',0.184,0.6],[22.031,'white',0.3,0.6],[25.312,'white',0.938,0.6]];
+const impactsCues = [[3.281,'f#1',1.0],[5.859,'f#1',1.0],[5.984,'f#1',0.55],[11.719,'f#1',1.0],[13.125,'f#1',1.0],[17.812,'f#1',1.0],[18.281,'f#1',1.0],[26.25,'f#1',1.0],[26.699,'f#1',1.0]];
+const zapsCues = [[2.812,'f#7',0.7],[7.734,'f#7',0.7],[12.07,'f#7',0.32],[12.188,'f#7',0.7],[12.305,'f#7',0.32],[12.656,'f#7',0.32],[13.008,'f#7',0.32],[18.75,'a5',0.7],[19.219,'c#6',0.7],[19.688,'e6',0.7],[20.625,'e7',0.7],[24.375,'e7',0.7]];
+const glitchesCues = [[12.188,'c#6',0.8],[12.217,'f#6',0.68],[12.246,'f#4',0.56],[12.275,'c#6',0.44],[12.656,'f#6',0.36],[12.686,'f#4',0.31],[12.715,'f#4',0.25],[12.744,'f#6',0.2]];
+
+// 环境铺底：窗外雨（拉镜起）、FPV 贴楼的风、车厢闷声、隧道轰鸣。
+const fxBed = stack(
+  s("<[~@3 pink] [pink@15 ~] ~!14>").attack("<.8 0>").release(0.3)
+    .hpf(900).lpf(4000).gain(0.14),
+  s("<~!2 pink [pink ~@7] ~!12>").attack("<0!2 .3 0!13>").release(0.2)
+    .hpf(250).lpf(1800).gain(0.17),
+  s("<~!3 [~ brown@7] [brown ~@3] ~!11>").release(0.2).lpf(350).gain(0.31),
+  s("<~!6 [~ brown@3] ~!9>").attack(0.05).release(0.1).lpf(500).gain(0.39),
+);
+
+// 计时器：越跳越快、越来越尖。打字：每个字一个很小的像素 bleep（F# 小调五声音阶上随机走）。
+const fxTimer = note(at(ticksCues)).s("pulse").pw(0.75)
+  .adsr(".001:.03:0:.01").velocity(at(ticksCues, 2)).hpf(1500).gain(0.42);
+const fxType = note(at(typingCues)).s("pulse").pw(0.5)
+  .adsr(".001:.014:0:.006").velocity(at(typingCues, 2)).hpf(600)
+  .pan(rand.range(0.42, 0.58)).gain(0.36).room(0.12);
+// 界面：光标闪、提示符、点击。
+const fxClick = s(at(clicksCues)).adsr(".001:.012:0:.005")
+  .velocity(at(clicksCues, 2)).hpf(3500).gain(0.49);
+// 弹出：问句、数据包、8 个终端窗口（音阶上行）。
+const fxPop = note(at(popsCues)).s("sine").penv(12).pdecay(0.03)
+  .adsr(".001:.09:0:.03").velocity(at(popsCues, 2)).gain(0.7).room(0.2);
+// 中继塔「叮」（逐次升调的和弦音）、5G 接上、骨干网节点。
+const fxPing = note(at(pingsCues)).s("bell").velocity(at(pingsCues, 2))
+  .gain(0.77).room(0.45);
+// 推送品牌小铃、测试通过的上行琶音、完成叮、logo 锁定的金属卡扣声。
+const fxChime = note(at(chimesCues)).s("pulse").pw(0.5)
+  .adsr(".002:.25:0:.2").velocity(at(chimesCues, 2)).gain(0.45)
+  .delay(0.2).delaysync(3 / 16).delayfb(0.3).room(0.3);
+// 亮点：全城 30 台电脑逐个点亮的琶音瀑布、隧道灯掠过、窗口落定。
+const fxSpark = note(at(sparklesCues)).s("bell").velocity(at(sparklesCues, 2))
+  .pan(rand.range(0.3, 0.7)).gain(0.56).room(0.4);
+// whoosh：拉镜、数据包飞走、掠过高楼、俯冲、git push、吸回手机（反向）。
+const fxWhoosh = s(at(whooshesCues)).attack(at(whooshesCues, 2))
+  .decay(at(whooshesCues, 3)).sustain(0).release(0.05)
+  .velocity(at(whooshesCues, 4)).hpf(300).lpf(4500).gain(0.7);
+const fxRise = s(at(risersCues)).attack(at(risersCues, 2)).decay(0.03)
+  .sustain(0).velocity(at(risersCues, 3)).hpf(2000).gain(0.42);
+// 冲击：穿玻璃、钻进车窗、进出隧道、砸字、logo 炸开。
+const fxImpact = stack(
+  note(at(impactsCues)).s("sine").penv(24).pdecay(0.06)
+    .adsr(".002:.6:0:.2").shape(0.3),
+  s(at(impactsCues, 'white')).adsr(".001:.12:0:.05").hpf(1200),
+).velocity(at(impactsCues, 2)).gain(0.98).room(0.3);
+// zap：批准光束、受电弓电弧、落拍三束带音高的光、27 束光扫开。
+const fxZap = note(at(zapsCues)).s("sawtooth").penv(-24).pdecay(0.12)
+  .adsr(".002:.16:0:.05").crush(6).hpf(400).velocity(at(zapsCues, 2))
+  .pan(rand.range(0.3, 0.7)).gain(0.42).room(0.2);
+// 断网 / 换 5G 的画面撕裂：碎成 64 分音符的数码噪声。
+const fxGlitch = note(at(glitchesCues)).s("pulse").pw(0.75).crush(3)
+  .coarse(4).adsr(".001:.025:0:.005").velocity(at(glitchesCues, 2))
+  .gain(0.42);
 export default song({ title: "Full Throttle", bars: 16, seed: 42, loop: false,
   tail: 4, master }, {
   intro,
-  tick,
-  heart,
   kick,
   clap,
   hats,
@@ -159,15 +264,23 @@ export default song({ title: "Full Throttle", bars: 16, seed: 42, loop: false,
   riser,
   sub,
   tri,
-  arpLow,
-  arpHigh,
-  pad,
-  sunrise,
-  build,
-  space,
+  arp,
+  chords,
   stabs,
   chip,
   lead,
   bells,
-  logo,
+  fxBed,
+  fxTimer,
+  fxType,
+  fxClick,
+  fxPop,
+  fxPing,
+  fxChime,
+  fxSpark,
+  fxWhoosh,
+  fxRise,
+  fxImpact,
+  fxZap,
+  fxGlitch,
 });

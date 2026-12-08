@@ -20,7 +20,7 @@ const EXPECTED: Record<
   "full-throttle.music.js": {
     bars: 16,
     bpm: 128,
-    events: [740, 1110],
+    events: [1010, 1520],
     once: true,
   },
 };
@@ -99,15 +99,18 @@ const reader = (file: string) => {
   };
 };
 
-// Full Throttle opens the editor: the intro plays from bar 0, the groove from bar 4.
+// Full Throttle opens the editor: the intro plays from bar 0, the groove from bar 4, and the
+// sound effects follow the film's picture events from the first bar to the logo.
 test("full-throttle.music.js follows the film's sections", () => {
   const { bars } = reader("full-throttle.music.js");
-  for (const name of ["intro", "tick", "heart"])
-    assert.ok(bars(name).has(0), `${name} misses bar 0`);
+  assert.ok(bars("intro").has(0), "intro misses bar 0");
   for (const name of ["kick", "clap", "hats", "sub", "chip"])
     assert.ok(bars(name).has(4), `${name} misses bar 4`);
   assert.ok(!bars("kick").has(3), "the kick drops out in the carriage");
   for (const name of ["stabs", "lead"])
     assert.ok(bars(name).has(10), `${name} misses the drop`);
-  assert.ok(bars("logo").has(14), "logo misses bar 14");
+  assert.ok(bars("chords").has(14), "the logo chord misses bar 14");
+  assert.ok(bars("fxType").has(0), "typing bleeps miss bar 0");
+  assert.ok(bars("fxPing").has(2), "relay pings miss bar 2");
+  assert.ok(bars("fxImpact").has(14), "the logo impact misses bar 14");
 });

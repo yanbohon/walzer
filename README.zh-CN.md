@@ -16,7 +16,7 @@
   <a href="https://github.com/DominikScholz/walzer">上游仓库</a>
 </p>
 
-> 这是 [DominikScholz/walzer](https://github.com/DominikScholz/walzer) 的简体中文汉化分支：编辑器界面和帮助提示已翻译为中文，功能与上游保持一致。上游自带的示例曲目已移除，内置曲目换成了移植自 [yanbohon/movie8](https://github.com/yanbohon/movie8) 的《Full Throttle》（Vibe42 三十秒像素科技发布片配乐，`examples/full-throttle.music.js`）。
+> 这是 [DominikScholz/walzer](https://github.com/DominikScholz/walzer) 的简体中文汉化分支：编辑器界面和帮助提示已翻译为中文，功能与上游保持一致。上游自带的示例曲目已移除，内置曲目换成了移植自 [yanbohon/movie8](https://github.com/yanbohon/movie8) 的《Full Throttle》（Vibe42 三十秒像素科技发布片的配乐和音效，音效按原片 296 个画面事件逐条对位，`examples/full-throttle.music.js`）。
 
 ![Walzer 编辑器](docs/images/screenshot.png)
 
