@@ -32,4 +32,4 @@ voicing vowel wchoose when within zoom
 );
 
 /** The tag hover help and completions add to every name outside CORE. */
-export const EXPERIMENTAL = "Experimental: kept for pasted code, no guarantee.";
+export const EXPERIMENTAL = "实验性：仅为兼容粘贴的代码而保留，不作保证。";

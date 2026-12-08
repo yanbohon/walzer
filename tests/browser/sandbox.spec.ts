@@ -48,7 +48,7 @@ test("compositions run without network, storage or page access", async ({
   await page
     .locator("#editor")
     .fill(`song({ bars: 2 }, { kick: s("kick*4") });`);
-  await expect(page.locator("#compile-state")).toHaveText("compiles");
+  await expect(page.locator("#compile-state")).toHaveText("编译通过");
 });
 
 test("an infinite loop is stopped and the next edit compiles", async ({
@@ -63,5 +63,5 @@ test("an infinite loop is stopped and the next edit compiles", async ({
   await page
     .locator("#editor")
     .fill(`song({ bars: 2 }, { kick: s("kick*4") });`);
-  await expect(page.locator("#compile-state")).toHaveText("compiles");
+  await expect(page.locator("#compile-state")).toHaveText("编译通过");
 });

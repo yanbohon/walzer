@@ -74,97 +74,97 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
   <div class="shell">
   <header class="topbar">
-    <a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Walzer, reload">
+    <a class="brand" href="${import.meta.env.BASE_URL}" aria-label="Walzer，重新加载">
       <img class="brand-wordmark" src="${import.meta.env.BASE_URL}brand/walzer.svg" alt="Walzer" width="2160" height="536" />
     </a>
-    <button id="open-library" class="library-button" aria-haspopup="dialog" aria-controls="library" aria-keyshortcuts="O" title="Compositions (O)">
+    <button id="open-library" class="library-button" aria-haspopup="dialog" aria-controls="library" aria-keyshortcuts="O" title="作品 (O)">
       ${icons.library}
-      <span class="library-current"><span class="library-title" id="library-title">Compositions</span></span>
+      <span class="library-current"><span class="library-title" id="library-title">作品</span></span>
       ${icons.caret}
     </button>
     <div class="topbar-actions">
       <details class="shortcuts">
-        <summary aria-label="Keyboard shortcuts">${icons.shortcuts}<span class="summary-text">Shortcuts</span></summary>
-        <div class="shortcuts-panel" role="group" aria-label="Keyboard shortcuts">
+        <summary aria-label="键盘快捷键">${icons.shortcuts}<span class="summary-text">快捷键</span></summary>
+        <div class="shortcuts-panel" role="group" aria-label="键盘快捷键">
           <dl>
-            <div><dt><kbd>${mod}</kbd><kbd>↵</kbd></dt><dd>Play / restart</dd></div>
-            <div><dt><kbd>Space</kbd></dt><dd>Play / pause</dd></div>
-            <div><dt><kbd>${mod}</kbd><kbd>.</kbd></dt><dd>Stop</dd></div>
-            <div><dt><kbd>←</kbd><kbd>→</kbd> <kbd>Home</kbd></dt><dd>Step bar / start</dd></div>
-            <div><dt><kbd>Ctrl</kbd><kbd>Space</kbd></dt><dd>Autocomplete</dd></div>
-            <div><dt><kbd>${mod}</kbd><kbd>F</kbd></dt><dd>Find</dd></div>
-            <div><dt><kbd>${mod}</kbd><kbd>Z</kbd> / <kbd>${mod}</kbd><kbd>⇧</kbd><kbd>Z</kbd></dt><dd>Undo / redo</dd></div>
-            <div><dt><kbd>O</kbd></dt><dd>Compositions</dd></div>
-            <div><dt><kbd>E</kbd></dt><dd>Show / hide code</dd></div>
+            <div><dt><kbd>${mod}</kbd><kbd>↵</kbd></dt><dd>播放 / 从头播放</dd></div>
+            <div><dt><kbd>Space</kbd></dt><dd>播放 / 暂停</dd></div>
+            <div><dt><kbd>${mod}</kbd><kbd>.</kbd></dt><dd>停止</dd></div>
+            <div><dt><kbd>←</kbd><kbd>→</kbd> <kbd>Home</kbd></dt><dd>按小节跳转 / 回到开头</dd></div>
+            <div><dt><kbd>Ctrl</kbd><kbd>Space</kbd></dt><dd>自动补全</dd></div>
+            <div><dt><kbd>${mod}</kbd><kbd>F</kbd></dt><dd>查找</dd></div>
+            <div><dt><kbd>${mod}</kbd><kbd>Z</kbd> / <kbd>${mod}</kbd><kbd>⇧</kbd><kbd>Z</kbd></dt><dd>撤销 / 重做</dd></div>
+            <div><dt><kbd>O</kbd></dt><dd>作品</dd></div>
+            <div><dt><kbd>E</kbd></dt><dd>显示 / 隐藏代码</dd></div>
           </dl>
         </div>
       </details>
-      <button id="open-credits" class="header-link" type="button" aria-haspopup="dialog" aria-controls="credits" aria-label="Credits" title="Credits">${icons.credits}<span class="summary-text">Credits</span></button>
-      <a class="header-link" href="https://github.com/DominikScholz/walzer" target="_blank" rel="noreferrer" aria-label="Walzer on GitHub" title="GitHub">${icons.github}<span class="summary-text">GitHub</span></a>
-      <div class="exports" role="group" aria-label="Export">
-        <button id="export-wav" class="text-button export" aria-label="Export WAV" title="Export WAV">${icons.download}<span>WAV</span></button>
-        <button id="export-score" class="text-button export" aria-label="Export JSON" title="Export JSON">${icons.download}<span>JSON</span></button>
+      <button id="open-credits" class="header-link" type="button" aria-haspopup="dialog" aria-controls="credits" aria-label="致谢" title="致谢">${icons.credits}<span class="summary-text">致谢</span></button>
+      <a class="header-link" href="https://github.com/yanbohon/walzer" target="_blank" rel="noreferrer" aria-label="Walzer 中文版的 GitHub 仓库" title="GitHub">${icons.github}<span class="summary-text">GitHub</span></a>
+      <div class="exports" role="group" aria-label="导出">
+        <button id="export-wav" class="text-button export" aria-label="导出 WAV" title="导出 WAV">${icons.download}<span>WAV</span></button>
+        <button id="export-score" class="text-button export" aria-label="导出 JSON" title="导出 JSON">${icons.download}<span>JSON</span></button>
       </div>
     </div>
   </header>
   <dialog id="library" class="library-modal" aria-labelledby="library-label">
     <div class="library-head">
-      <h2 class="label" id="library-label">Compositions</h2>
-      <button id="close-library" class="icon-button" aria-label="Close compositions" title="Close (Esc)">${icons.close}</button>
+      <h2 class="label" id="library-label">作品</h2>
+      <button id="close-library" class="icon-button" aria-label="关闭作品列表" title="关闭 (Esc)">${icons.close}</button>
     </div>
     <div class="library-body">
-      <nav class="library" aria-label="Compositions">
+      <nav class="library" aria-label="作品">
       <ul class="example-list">${songs
         .map(
           (song) =>
-            `<li class="song" style="--example:${song.color}"><button class="song-head" data-song="${song.id}" aria-label="${escapeHtml(`${song.title}, a random version`)}" title="Open a random version"><strong>${escapeHtml(song.title)}</strong><span class="example-kind">${escapeHtml(song.kind)}</span></button><span class="versions" role="group" aria-label="${escapeHtml(song.title)} versions">${song.versions
+            `<li class="song" style="--example:${song.color}"><button class="song-head" data-song="${song.id}" aria-label="${escapeHtml(`${song.title}，随机版本`)}" title="打开一个随机版本"><strong>${escapeHtml(song.title)}</strong><span class="example-kind">${escapeHtml(song.kind)}</span></button><span class="versions" role="group" aria-label="${escapeHtml(song.title)} 的各个版本">${song.versions
               .map(
                 (e) =>
-                  `<button class="version" data-example="${e.id}" aria-pressed="false" aria-label="${escapeHtml(`${song.title} by ${modelName(e.model)}`)}">${escapeHtml(modelName(e.model))}</button>`,
+                  `<button class="version" data-example="${e.id}" aria-pressed="false" aria-label="${escapeHtml(e.model ? `${song.title}（${modelName(e.model)} 版）` : `播放 ${song.title}`)}">${escapeHtml(modelName(e.model))}</button>`,
               )
               .join("")}</span></li>`,
         )
         .join("")}</ul>
       </nav>
       <section class="reference" aria-labelledby="reference-label">
-        <h2 class="label" id="reference-label">Syntax</h2>
+        <h2 class="label" id="reference-label">语法</h2>
         <div class="reference-body">
-          <h3>Tracks are labels</h3>
+          <h3>音轨即标签</h3>
           <pre><code>setcpm(<i>120</i> / 4)
 <b>kick</b>: s(<i>"bd*4"</i>).gain(.9)
 <b>bass</b>: note(<i>"&lt;c2 eb2 g1 bb1&gt;*4"</i>)
   .s(<i>"sawtooth"</i>).lpf(600)
 <b>$</b>: s(<i>"hh*8"</i>).gain(.5)
 <b>_pad</b>: s(<i>"pad"</i>)</code></pre>
-          <p><code>name:</code> lane, <code>$:</code> unnamed, <code>_name:</code> muted. 1 cycle = 1 bar.</p>
-          <h3>Mini-notation</h3>
-          <pre><code>s(<i>"bd ~ sd [hh hh]"</i>)    <em>// steps, rest, group</em>
-note(<i>"&lt;c3 e3&gt; g3"</i>)         <em>// one per cycle</em>
-s(<i>"bd*2 hh!3 cp@2 sd?"</i>)   <em>// faster, repeat, weight, maybe</em>
-s(<i>"bd(3,8), [hh | oh]*4"</i>) <em>// euclid, layer, choice</em>
-n(<i>"0 .. 7"</i>), n(<i>"{0 2 4}%4"</i>) <em>// range, polymeter</em>
-s(<i>"bd:3 . sd sd"</i>)         <em>// sample 3; . groups</em></code></pre>
-          <p><code>~</code>/<code>-</code> rest, <code>_</code> hold. Double quotes = pattern; hover for grid.</p>
-          <h3>Controls</h3>
+          <p><code>name:</code> 命名轨道，<code>$:</code> 匿名轨道，<code>_name:</code> 静音轨道。1 个周期 = 1 小节。</p>
+          <h3>迷你记法</h3>
+          <pre><code>s(<i>"bd ~ sd [hh hh]"</i>)    <em>// 步、休止、分组</em>
+note(<i>"&lt;c3 e3&gt; g3"</i>)         <em>// 每周期轮换一个</em>
+s(<i>"bd*2 hh!3 cp@2 sd?"</i>)   <em>// 加速、重复、权重、随机</em>
+s(<i>"bd(3,8), [hh | oh]*4"</i>) <em>// 欧几里得节奏、叠加、随机选择</em>
+n(<i>"0 .. 7"</i>), n(<i>"{0 2 4}%4"</i>) <em>// 范围、复合节拍</em>
+s(<i>"bd:3 . sd sd"</i>)         <em>// 第 3 个采样；. 分组</em></code></pre>
+          <p><code>~</code>/<code>-</code> 休止，<code>_</code> 延长。双引号内即模式；鼠标悬停可查看步进网格。</p>
+          <h3>控制参数</h3>
           <pre><code>.s(<i>"gm_piano"</i>).gain(<i>"0.6 0.4"</i>)
 .lpf(sine.range(400, 2000).slow(8))
 .adsr(<i>".01:.2:.5:.3"</i>).delay(<i>".25:.125:.4"</i>)
 .room(.3).pan(<i>"&lt;0.3 0.7&gt;"</i>)</code></pre>
-          <p>Numbers, patterns, or signals.</p>
-          <h3>Harmony</h3>
+          <p>可以是数值、模式或信号。</p>
+          <h3>和声</h3>
           <pre><code><b>keys</b>: chord(<i>"&lt;C^7 A7 Dm7 G7&gt;"</i>).voicing()
 <b>arp</b>: n(<i>"0 1 2 3"</i>).chord(<i>"&lt;Am F&gt;"</i>).voicing()
 <b>lead</b>: n(<i>"0 2 4 7"</i>).scale(<i>"D4:minor"</i>)</code></pre>
-          <h3>Sounds</h3>
-          <p>Bundled: <code>bd sd hh oh cp rim</code>. On demand: <code>gm_*</code>, VCSL. <code>samples('github:…')</code> loads a sample map.</p>
-          <p><b>Opt-in packs:</b> Dirt-Samples names and <code>.bank()</code> drum machines play only after <code>samples('github:tidalcycles/dirt-samples')</code> or <code>samples('github:geikha/tidal-drum-machines')</code>. Pasted code gets that line automatically. Neither pack has a verified license: they are fetched at runtime, so do not ship them.</p>
-          <h3>Song</h3>
+          <h3>音色</h3>
+          <p>内置： <code>bd sd hh oh cp rim</code>。按需加载：<code>gm_*</code>、VCSL。<code>samples('github:…')</code> 可加载采样映射表。</p>
+          <p><b>可选音色包：</b>Dirt-Samples 中的音色名和 <code>.bank()</code> 鼓机只有在写了 <code>samples('github:tidalcycles/dirt-samples')</code> 或 <code>samples('github:geikha/tidal-drum-machines')</code> 之后才能播放。粘贴的代码会自动补上这一行。这两个音色包都没有经过核实的许可证：它们在运行时获取，请勿随产品分发。</p>
+          <h3>歌曲</h3>
           <pre><code>song({ title: <i>"Tide"</i>, bpm: 120, bars: 8 })
 <b>pad</b>: chord(<i>"&lt;Am F&gt;"</i>).voicing()
   .s(<i>"supersaw"</i>).intensity(.5)
 <b>lead</b>: note(<i>"a4 c5"</i>).during(<i>"4-8"</i>)</code></pre>
-          <h3>Pasted code</h3>
-          <p>Code written for other live-coding environments is experimental: some of it plays, much of it may not, and nothing is guaranteed.</p>
+          <h3>粘贴的代码</h3>
+          <p>为其他实时编码环境编写的代码属于实验性支持：有些能播放，很多可能不行，不作任何保证。</p>
         </div>
       </section>
 
@@ -173,44 +173,44 @@ s(<i>"bd:3 . sd sd"</i>)         <em>// sample 3; . groups</em></code></pre>
   <main class="studio" id="studio">
     <section class="editor-pane panel" aria-labelledby="filename">
       <div class="pane-bar">
-        <button id="code-toggle" class="icon-button code-toggle" aria-expanded="true" aria-controls="editor-host" aria-keyshortcuts="E" aria-label="Hide code" title="Hide code (E)">${icons.sidebar}</button>
-        <span class="file"><span id="filename">composition.music.js</span><span id="dirty" class="dirty" hidden>edited</span></span>
+        <button id="code-toggle" class="icon-button code-toggle" aria-expanded="true" aria-controls="editor-host" aria-keyshortcuts="E" aria-label="隐藏代码" title="隐藏代码 (E)">${icons.sidebar}</button>
+        <span class="file"><span id="filename">composition.music.js</span><span id="dirty" class="dirty" hidden>已修改</span></span>
         <span class="pane-tools">
           <span id="compile-state" class="compile-state" data-state="idle" aria-live="off"></span>
-          <span class="code-style" role="group" aria-label="Code style">
-            <button id="style-labels" class="text-button" data-style="labels" aria-pressed="false" title="Labeled tracks">Labels</button>
-            <button id="style-module" class="text-button" data-style="module" aria-pressed="true" title="JavaScript module">Module</button>
+          <span class="code-style" role="group" aria-label="代码风格">
+            <button id="style-labels" class="text-button" data-style="labels" aria-pressed="false" title="带标签的音轨">标签</button>
+            <button id="style-module" class="text-button" data-style="module" aria-pressed="true" title="JavaScript 模块">模块</button>
           </span>
-          <span class="history" role="group" aria-label="History">
-            <button id="undo" class="text-button icon-only" aria-label="Undo" aria-keyshortcuts="${mac ? "Meta+Z" : "Control+Z"}" title="Undo (${mod}+Z)" disabled>${icons.undo}</button>
-            <button id="redo" class="text-button icon-only" aria-label="Redo" aria-keyshortcuts="${mac ? "Meta+Shift+Z" : "Control+Shift+Z Control+Y"}" title="Redo (${mod}+Shift+Z)" disabled>${icons.redo}</button>
+          <span class="history" role="group" aria-label="历史记录">
+            <button id="undo" class="text-button icon-only" aria-label="撤销" aria-keyshortcuts="${mac ? "Meta+Z" : "Control+Z"}" title="撤销 (${mod}+Z)" disabled>${icons.undo}</button>
+            <button id="redo" class="text-button icon-only" aria-label="重做" aria-keyshortcuts="${mac ? "Meta+Shift+Z" : "Control+Shift+Z Control+Y"}" title="重做 (${mod}+Shift+Z)" disabled>${icons.redo}</button>
           </span>
-          <button id="revert" class="text-button" hidden>Revert</button>
+          <button id="revert" class="text-button" hidden>还原</button>
         </span>
       </div>
       <div id="editor-host" class="editor-host"></div>
       <div id="editor-error" class="editor-error" hidden></div>
     </section>
 
-    <section class="arrangement panel" aria-label="Arrangement">
+    <section class="arrangement panel" aria-label="编排">
       <span id="waveform-status" class="sr-only" role="status"></span>
       <span id="note-count" class="sr-only"></span>
       <div class="arr-body">
-        <ol id="track-labels" class="lanes" aria-label="Tracks"></ol>
-        <div class="roll-wrap"><canvas id="roll" role="img" aria-label="Arrangement timeline"></canvas><div id="playhead" class="playhead" hidden></div></div>
+        <ol id="track-labels" class="lanes" aria-label="音轨"></ol>
+        <div class="roll-wrap"><canvas id="roll" role="img" aria-label="编排时间线"></canvas><div id="playhead" class="playhead" hidden></div></div>
       </div>
     </section>
 
     <section class="deck-tape panel" aria-labelledby="title">
       <div class="tape-head">
         <div class="tape-title">
-          <h1 id="title" class="sr-only">Loading…</h1>
+          <h1 id="title" class="sr-only">加载中…</h1>
           <dl class="metrics">
             <div><dt>BPM</dt><dd id="tempo">–</dd></div>
-            <div><dt>Bars</dt><dd id="bars">–</dd></div>
-            <div><dt>Tracks</dt><dd id="tracks">–</dd></div>
+            <div><dt>小节</dt><dd id="bars">–</dd></div>
+            <div><dt>音轨</dt><dd id="tracks">–</dd></div>
             <div class="metric-bare"><dd id="duration">0:00</dd></div>
-            <div class="metric-loop" data-empty="true"><dt>Loop</dt><dd id="loop-count">–</dd></div>
+            <div class="metric-loop" data-empty="true"><dt>循环</dt><dd id="loop-count">–</dd></div>
           </dl>
         </div>
         <span class="tape-live" aria-hidden="true"></span>
@@ -218,35 +218,35 @@ s(<i>"bd:3 . sd sd"</i>)         <em>// sample 3; . groups</em></code></pre>
       <div class="tape-main">
         <div class="reel-slot" id="reel-left"></div>
         <div class="tape-center">
-          <div class="clock" role="timer" aria-label="Playback position"><span id="position">0:00</span><span class="clock-frac" id="position-frac" aria-hidden="true">.00</span></div>
-          <div class="beat-row"><div class="beat-ticks" id="beat-ticks" aria-hidden="true"></div><span class="bar-beat" aria-label="Bar and beat"><span aria-hidden="true">Bar </span><span id="bar-beat">01.1</span></span></div>
-          <div class="transport" role="group" aria-label="Transport">
-            <button id="stop" class="transport-button stop" aria-label="Stop playback" aria-keyshortcuts="Control+. Meta+." title="Stop">${icons.stop}</button>
-            <button id="play" class="transport-button play" aria-keyshortcuts="Control+Enter Meta+Enter"><span class="play-icon" aria-hidden="true">${icons.play}${icons.pause}${icons.loading}</span><span class="play-label">Play</span></button>
+          <div class="clock" role="timer" aria-label="播放位置"><span id="position">0:00</span><span class="clock-frac" id="position-frac" aria-hidden="true">.00</span></div>
+          <div class="beat-row"><div class="beat-ticks" id="beat-ticks" aria-hidden="true"></div><span class="bar-beat" aria-label="小节与拍"><span aria-hidden="true">小节 </span><span id="bar-beat">01.1</span></span></div>
+          <div class="transport" role="group" aria-label="走带控制">
+            <button id="stop" class="transport-button stop" aria-label="停止播放" aria-keyshortcuts="Control+. Meta+." title="停止">${icons.stop}</button>
+            <button id="play" class="transport-button play" aria-keyshortcuts="Control+Enter Meta+Enter"><span class="play-icon" aria-hidden="true">${icons.play}${icons.pause}${icons.loading}</span><span class="play-label">播放</span></button>
           </div>
         </div>
         <div class="reel-slot" id="reel-right"></div>
       </div>
       <div class="intensity">
         <div class="intensity-head">
-          <label class="label" for="intensity">Intensity</label>
+          <label class="label" for="intensity">强度</label>
           <output id="intensity-value" for="intensity">70<span>%</span></output>
         </div>
         <div class="slider">
-          <input id="intensity" type="range" min="0" max="100" value="70" title="Double-click to reset" />
+          <input id="intensity" type="range" min="0" max="100" value="70" title="双击重置" />
           <div class="slider-marks" id="intensity-marks"></div>
         </div>
       </div>
     </section>
 
-    <section class="display panel" aria-label="Audio display">
+    <section class="display panel" aria-label="音频显示">
       <div class="display-body">
         <div class="viz" id="viz">
           <canvas id="viz-static" aria-hidden="true"></canvas>
-          <canvas id="viz-live" role="img" aria-label="Audio display"></canvas>
+          <canvas id="viz-live" role="img" aria-label="音频显示"></canvas>
         </div>
         <div class="viz-meter" aria-hidden="true">
-          <span class="meter-label">Out</span>
+          <span class="meter-label">输出</span>
           <span class="meter"><span id="viz-meter-fill"></span></span>
           <span id="viz-db">−∞ dB</span>
         </div>
@@ -256,24 +256,25 @@ s(<i>"bd:3 . sd sd"</i>)         <em>// sample 3; . groups</em></code></pre>
   <p id="status" class="sr-only" role="status" aria-live="polite"></p>
   <dialog id="credits" class="library-modal credits-modal" aria-labelledby="credits-label">
     <div class="library-head">
-      <h2 class="label" id="credits-label">Credits</h2>
-      <button id="close-credits" class="icon-button" aria-label="Close credits" title="Close (Esc)">${icons.close}</button>
+      <h2 class="label" id="credits-label">致谢</h2>
+      <button id="close-credits" class="icon-button" aria-label="关闭致谢" title="关闭 (Esc)">${icons.close}</button>
     </div>
     <div class="credits-body">
       <p class="credits-copyright">Copyright © 2026 Dominik Scholz · MIT</p>
-      <p>Walzer's own code, example songs and sounds are <strong>MIT</strong> licensed. Third-party parts keep their licenses: the <code>z_*</code> synth ported from ZzFX (MIT), Tonal's scale data (MIT) and the sounds below.</p>
-      <h3>Sounds</h3>
+      <p>简体中文汉化分支：<a href="https://github.com/yanbohon/walzer" target="_blank" rel="noreferrer">yanbohon/walzer</a>，上游项目：<a href="https://github.com/DominikScholz/walzer" target="_blank" rel="noreferrer">DominikScholz/walzer</a>。内置曲目《Full Throttle》移植自 <a href="https://github.com/yanbohon/movie8" target="_blank" rel="noreferrer">yanbohon/movie8</a> 的配乐。</p>
+      <p>Walzer 自身的代码、示例歌曲和音色均采用 <strong>MIT</strong> 许可证。第三方部分保留各自的许可证：移植自 ZzFX 的 <code>z_*</code> 合成器（MIT）、Tonal 的音阶数据（MIT）以及下列音色。</p>
+      <h3>音色</h3>
       <dl class="credits-list">
-        <div><dt><a href="https://github.com/tidalcycles/uzu-drumkit" target="_blank" rel="noreferrer">uzu-drumkit</a></dt><dd>drum kit</dd><dd class="credits-license">Unlicense</dd></div>
-        <div><dt><a href="https://vis.versilstudios.com/vcsl.html" target="_blank" rel="noreferrer">VCSL</a></dt><dd>piano, vibes, harp, marimba, timpani</dd><dd class="credits-license">CC0</dd></div>
-        <div><dt><a href="https://github.com/sonic-pi-net/sonic-pi" target="_blank" rel="noreferrer">Sonic Pi</a> · Freesound</dt><dd>drums, cymbals, toms</dd><dd class="credits-license">CC0</dd></div>
-        <div><dt><a href="https://freesound.org/people/f-r-a-g-i-l-e/" target="_blank" rel="noreferrer">f-r-a-g-i-l-e</a> · Freesound</dt><dd>vocal chops</dd><dd class="credits-license">CC0</dd></div>
-        <div><dt><a href="https://github.com/felixroos/webaudiofontdata" target="_blank" rel="noreferrer">FluidR3 · webaudiofontdata</a></dt><dd>GM instruments (<code>gm_*</code>)</dd><dd class="credits-license">MIT</dd></div>
+        <div><dt><a href="https://github.com/tidalcycles/uzu-drumkit" target="_blank" rel="noreferrer">uzu-drumkit</a></dt><dd>鼓组</dd><dd class="credits-license">Unlicense</dd></div>
+        <div><dt><a href="https://vis.versilstudios.com/vcsl.html" target="_blank" rel="noreferrer">VCSL</a></dt><dd>钢琴、颤音琴、竖琴、马林巴、定音鼓</dd><dd class="credits-license">CC0</dd></div>
+        <div><dt><a href="https://github.com/sonic-pi-net/sonic-pi" target="_blank" rel="noreferrer">Sonic Pi</a> · Freesound</dt><dd>鼓、镲、通鼓</dd><dd class="credits-license">CC0</dd></div>
+        <div><dt><a href="https://freesound.org/people/f-r-a-g-i-l-e/" target="_blank" rel="noreferrer">f-r-a-g-i-l-e</a> · Freesound</dt><dd>人声切片</dd><dd class="credits-license">CC0</dd></div>
+        <div><dt><a href="https://github.com/felixroos/webaudiofontdata" target="_blank" rel="noreferrer">FluidR3 · webaudiofontdata</a></dt><dd>GM 乐器（<code>gm_*</code>）</dd><dd class="credits-license">MIT</dd></div>
       </dl>
-      <p class="credits-note">Dirt-Samples and the drum machines pack are opt-in: they play only in a song that loads them with <code>samples('github:…')</code>, straight from GitHub; Walzer never ships them, does not write them to its sample cache and requests them with <code>no-store</code>. Neither has a verified license, so do not ship them or exports that contain them.</p>
-      <h3>Software</h3>
+      <p class="credits-note">Dirt-Samples 和鼓机音色包为可选内容：只有在歌曲中用 <code>samples('github:…')</code> 加载时才会直接从 GitHub 获取并播放；Walzer 从不附带分发它们，不会写入采样缓存，并以 <code>no-store</code> 方式请求。两者都没有经过核实的许可证，因此请勿分发它们或包含它们的导出文件。</p>
+      <h3>软件</h3>
       <p>CodeMirror, Lezer, Phosphor, fundsp, RustFFT, serde (MIT / Apache-2.0 / Zlib).</p>
-      <p><a href="${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">Third-party notices</a></p>
+      <p><a href="${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt" target="_blank" rel="noreferrer">第三方声明</a></p>
     </div>
   </dialog>
   </div>`;
@@ -312,12 +313,12 @@ const time = (seconds: number) =>
     .padStart(2, "0")}`;
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plural = (n: number, word: string) => `${n} ${word}`;
 /** The compiler's warnings, shortened for the status line (all of them in its tooltip). */
 function warningText(warnings: readonly string[]) {
   $("status").title = warnings.join("\n");
   if (!warnings.length) return "";
-  return ` ⚠ ${warnings[0]}${warnings.length > 1 ? ` (+${warnings.length - 1} more)` : ""}`;
+  return ` ⚠ ${warnings[0]}${warnings.length > 1 ? `（另有 ${warnings.length - 1} 条）` : ""}`;
 }
 
 /* ---------- Samples: fetched on demand, decoded once per session ---------- */
@@ -331,7 +332,7 @@ const loader = new AssetLoader({
   audio: audioFolder,
 });
 const progressText = (p: LoadProgress) =>
-  `Loading samples… ${p.done}/${p.total}${p.bytes > 1e6 ? ` · ${(p.bytes / 1e6).toFixed(1)} MB` : ""}`;
+  `正在加载采样… ${p.done}/${p.total}${p.bytes > 1e6 ? ` · ${(p.bytes / 1e6).toFixed(1)} MB` : ""}`;
 /**
  * The score with its samples. Samples that fail to load are dropped with their events, so
  * the rest still plays; `report` shows progress for samples fetched from the network.
@@ -386,13 +387,13 @@ function unverifiedText(prepared: Prepared) {
     .map(([, asset]) => asset.name);
   if (!names.length) return "";
   const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ", …" : "");
-  return ` It contains audio without a verified licence (${shown}): do not share or ship it.`;
+  return ` 其中包含未经核实许可证的音频（${shown}）：请勿分享或分发。`;
 }
 function missingText(prepared: Prepared) {
   const names = prepared.missing;
   if (!names.length) return "";
   const shown = names.slice(0, 3).join(", ") + (names.length > 3 ? ", …" : "");
-  return ` Could not load ${plural(names.length, "sample")} (${shown}); playing the rest.`;
+  return ` 有 ${plural(names.length, "个采样")}无法加载（${shown}）；其余部分照常播放。`;
 }
 
 /* ---------- Editor ---------- */
@@ -435,9 +436,9 @@ async function addOptIns(text: string, packs: readonly GatedPack[]) {
   const edits = optInEdits(text, packs);
   if (!edits.length) return;
   editor.apply(edits, { reveal: false, userEvent: "input.optin" });
-  const names = packs.map((p) => OPT_IN[p].title).join(" and ");
+  const names = packs.map((p) => OPT_IN[p].title).join(" 和 ");
   status(
-    `Added the line that loads ${names} for the pasted code. Those sounds are fetched at runtime and have no verified licence: do not ship them.`,
+    `已为粘贴的代码添加加载 ${names} 的语句。这些音色在运行时获取，且没有经过核实的许可证：请勿分发。`,
   );
 }
 function showHistory() {
@@ -462,8 +463,8 @@ function convertCode(to: CodeStyle) {
     editor.apply(changes, { reveal: false });
     status(
       to === "module"
-        ? "Now a JavaScript module: import it in your app, or keep editing here."
-        : "Back to labels: each labeled line is a track.",
+        ? "已转换为 JavaScript 模块：可以在你的应用中导入，也可以继续在这里编辑。"
+        : "已切回标签风格：每个带标签的行就是一条音轨。",
       playing ? "playing" : "idle",
     );
   } catch (error) {
@@ -481,8 +482,8 @@ function edited() {
   if (!loading)
     status(
       playing
-        ? "Edited. If it compiles, it takes over at an upcoming cycle."
-        : "Edited. Press Play to hear it.",
+        ? "已修改。编译通过后将在接下来的某个周期生效。"
+        : "已修改。按“播放”试听。",
       playing ? "playing" : "idle",
     );
   setCompileState("pending");
@@ -502,17 +503,17 @@ function setCompileState(
   el.dataset.state = state;
   el.textContent =
     state === "pending"
-      ? "checking…"
+      ? "检查中…"
       : state === "ok"
-        ? "compiles"
+        ? "编译通过"
         : state === "queued"
-          ? `next: bar ${bar}`
+          ? `下一处：第 ${bar} 小节`
           : state === "live"
-            ? `live from bar ${bar}`
+            ? `自第 ${bar} 小节起生效`
             : state === "error"
               ? playing
-                ? "error · still playing last"
-                : "error"
+                ? "错误 · 仍在播放上一版"
+                : "错误"
               : "";
   const strip = $("editor-error");
   strip.hidden = state !== "error";
@@ -563,7 +564,7 @@ function compileSource(slot: "main" | "preview" | "export" = "main") {
     }, 4000);
     const cancel = () => {
       done();
-      fail(new DOMException("Compilation canceled.", "AbortError"));
+      fail(new DOMException("编译已取消。", "AbortError"));
     };
     cancels[slot] = cancel;
     worker.onmessage = ({ data }) => {
@@ -589,7 +590,7 @@ function compileSource(slot: "main" | "preview" | "export" = "main") {
       const wait = () => {
         delete cancels[slot];
         editor.release(snapshot);
-        reject(new DOMException("Compilation canceled.", "AbortError"));
+        reject(new DOMException("编译已取消。", "AbortError"));
       };
       cancels[slot] = wait;
       const settle = (again: boolean) => {
@@ -622,7 +623,7 @@ function compileSource(slot: "main" | "preview" | "export" = "main") {
     };
     worker.onerror = (e) => {
       done();
-      fail(new Error(e.message || "The compiler worker failed to start."));
+      fail(new Error(e.message || "编译器 worker 启动失败。"));
     };
     worker.postMessage({
       source,
@@ -677,7 +678,7 @@ async function preview() {
     editor.release(value.snapshot);
     setCompileState("ok");
     if (!loading && value.compiled.warnings.length)
-      status(`Compiles.${warningText(value.compiled.warnings)}`);
+      status(`编译通过。${warningText(value.compiled.warnings)}`);
   } catch (error) {
     // A newer draft is already queued; only the current text may report an error.
     if (aborted(error) || token !== generation || text !== editor.text())
@@ -690,10 +691,7 @@ async function preview() {
       if (text !== editor.text()) return;
       setCompileState("error", message(error));
       if (playing)
-        status(
-          "The edit does not compile yet; the last working version keeps playing.",
-          "playing",
-        );
+        status("修改尚无法编译；继续播放上一个可用版本。", "playing");
     }, 350);
   } finally {
     previewing = false;
@@ -792,7 +790,7 @@ async function hotSwap(value: Compiled) {
     if (id !== swapToken || source !== editor.text()) return;
     setCompileState("queued", undefined, update.cycle + 1);
     status(
-      `Change compiled. It takes over at bar ${update.cycle + 1}.${missingText(prepared)}${warningText(value.compiled.warnings)}`,
+      `修改已编译，将在第 ${update.cycle + 1} 小节生效。${missingText(prepared)}${warningText(value.compiled.warnings)}`,
       "playing",
     );
   } catch (error) {
@@ -806,7 +804,7 @@ async function hotSwap(value: Compiled) {
       return;
     setCompileState("error", message(error));
     arrangement.clearPending();
-    status(`Could not apply the change: ${message(error)}`, "playing");
+    status(`无法应用修改：${message(error)}`, "playing");
   }
 }
 /** Versions sent only to add samples that arrived after playback started. */
@@ -830,7 +828,7 @@ async function fillIn(
   if (score === value.view) arrangement.setAudio(prepared);
   if (swap === swapToken)
     status(
-      `Playing. Every sound is in from bar ${update.cycle + 1}.${missingText(prepared)}${warningText(value.compiled.warnings)}`,
+      `播放中。自第 ${update.cycle + 1} 小节起所有音色均已就位。${missingText(prepared)}${warningText(value.compiled.warnings)}`,
       "playing",
     );
 }
@@ -860,7 +858,7 @@ function followVersion() {
       setCompileState("live", undefined, entry.cycle + 1);
       // A seek while paused switches to the change without playing it yet.
       if (!paused)
-        status(`Playing your change from bar ${entry.cycle + 1}.`, "playing");
+        status(`从第 ${entry.cycle + 1} 小节开始播放你的修改。`, "playing");
     }
     editor.setSourceMap(entry.snapshot, entry.compiled.spans);
     forget(entry);
@@ -1008,9 +1006,7 @@ function editFromArrangement(what: string, changes: () => SourceChange[]) {
     return false;
   }
   status(
-    playing
-      ? `${what} written to the code. It takes over at the next cycle.`
-      : `${what} written to the code.`,
+    playing ? `${what}已写入代码，将在下一个周期生效。` : `${what}已写入代码。`,
     playing ? "playing" : "idle",
   );
   return true;
@@ -1026,11 +1022,11 @@ arrangement.editing = {
     }
   },
   setWindows: (track, windows) =>
-    editFromArrangement(`Bars of ${track}`, () =>
+    editFromArrangement(`${track} 的小节`, () =>
       setTrackWindows(editor.text(), track, windows),
     ),
   setGain: (track, gain, current) =>
-    editFromArrangement(`Gain of ${track}`, () =>
+    editFromArrangement(`${track} 的增益`, () =>
       setTrackGain(editor.text(), track, gain, current),
     ),
   locked: (track) => trackEditable(editor.text(), track),
@@ -1060,13 +1056,13 @@ function showScore(compiled: Compiled, transport = true) {
   const value = compiled.view;
   score = value;
   $("title").textContent =
-    value.title || exampleById(currentExample)?.title || "Untitled";
+    value.title || exampleById(currentExample)?.title || "未命名";
   $("tempo").textContent = String(value.bpm);
   $("bars").textContent = String(Math.round(value.bars * 1000) / 1000);
   $("tracks").textContent = String(value.tracks.length);
   $("duration").textContent = time(value.seconds);
   $("note-count").textContent =
-    `${value.events.length} notes · ${value.tracks.length} layers${value.loop ? " · loops" : ""}`;
+    `${value.events.length} 个音符 · ${value.tracks.length} 层${value.loop ? " · 循环" : ""}`;
   slider.setThresholds(
     value.tracks
       .map((track, i) => ({
@@ -1097,19 +1093,19 @@ function setPlayButton(state: "idle" | "loading" | "playing" | "paused") {
   play.setAttribute("aria-busy", String(state === "loading"));
   play.querySelector(".play-label")!.textContent =
     state === "loading"
-      ? "Loading…"
+      ? "加载中…"
       : state === "playing"
-        ? "Pause"
+        ? "暂停"
         : state === "paused"
-          ? "Resume"
-          : "Play";
+          ? "继续"
+          : "播放";
   play.setAttribute(
     "aria-label",
     state === "playing"
-      ? "Pause playback"
+      ? "暂停播放"
       : state === "paused"
-        ? "Resume playback"
-        : "Play composition",
+        ? "继续播放"
+        : "播放作品",
   );
 }
 function showLoop(loop: number | undefined) {
@@ -1154,7 +1150,7 @@ function stop() {
 function halt() {
   if (!playing && !loading) return;
   stop();
-  status("Stopped.");
+  status("已停止。");
 }
 async function pause() {
   const target = player;
@@ -1162,7 +1158,7 @@ async function pause() {
   paused = true;
   setPlayButton("paused");
   // Said now, not once the fade has finished: an edit may report its own status meanwhile.
-  status(`Paused at ${time(target.position())}.`);
+  status(`已暂停于 ${time(target.position())}。`);
   try {
     await target.pause();
   } catch (error) {
@@ -1176,7 +1172,7 @@ async function resume() {
   setPlayButton("playing");
   try {
     await target.resume();
-    if (target === player && !paused) status("Playing.", "playing");
+    if (target === player && !paused) status("播放中。", "playing");
   } catch (error) {
     if (target === player) status(message(error), "error");
   }
@@ -1198,8 +1194,8 @@ function seekTo(seconds: number) {
     showCue();
     status(
       cue
-        ? `Play starts at ${time(cue)}.`
-        : `Ready. Press play or ${mod}+Enter to hear the composition.`,
+        ? `将从 ${time(cue)} 开始播放。`
+        : `准备就绪。按“播放”或 ${mod}+Enter 试听作品。`,
     );
     return;
   }
@@ -1207,7 +1203,7 @@ function seekTo(seconds: number) {
   const follow = () => {
     if (target !== player) return;
     highlight.reset(sounding);
-    if (paused) status(`Paused at ${time(target.position())}.`);
+    if (paused) status(`已暂停于 ${time(target.position())}。`);
   };
   target.seek(position).then(follow, (error) => {
     if (target === player && !aborted(error))
@@ -1222,7 +1218,7 @@ async function start() {
   const token = generation;
   loading = true;
   setPlayButton("loading");
-  status("Compiling composition…", "busy");
+  status("正在编译作品…", "busy");
   let compiled = false;
   try {
     // Resume directly in the click/keyboard gesture, before compilation or network awaits.
@@ -1236,7 +1232,7 @@ async function start() {
     setCompileState("ok");
     showScore(value);
     sounding = { ...value, version: 0, cycle: 0 };
-    status("Loading instruments…", "busy");
+    status("正在加载乐器…", "busy");
     // Start without waiting for every sample: once the sounds of the first
     // seconds are in, play; the rest join at the next bar as they arrive.
     const { order, soon } = firstUse(value.compiled, from, 4);
@@ -1286,8 +1282,8 @@ async function start() {
     visualizer.setActive(true);
     status(
       complete
-        ? `Playing.${missingText(prepared)}${warningText(value.compiled.warnings)}`
-        : `Playing. ${plural(pending, "more sound")} loading; they join at a bar line once in.`,
+        ? `播放中。${missingText(prepared)}${warningText(value.compiled.warnings)}`
+        : `播放中。还有 ${plural(pending, "个音色")}正在加载，加载完成后会在小节线处加入。`,
       "playing",
     );
     if (!complete) void fillIn(value, token, swap, all);
@@ -1320,7 +1316,7 @@ function animate() {
   tape.setPosition(position);
   if (player.ended()) {
     stop();
-    status("Finished. Press Play to hear it again.");
+    status("播放结束。按“播放”可再听一遍。");
     return;
   }
   frame = requestAnimationFrame(animate);
@@ -1354,7 +1350,7 @@ async function choose(id: string) {
     .forEach((row) =>
       row.classList.toggle("selected", !!row.querySelector(".selected")),
     );
-  status("Compiling…", "busy");
+  status("编译中…", "busy");
   try {
     const value = await compileSource();
     editor.release(value.snapshot);
@@ -1363,7 +1359,7 @@ async function choose(id: string) {
     showScore(value);
     showAudio(value);
     status(
-      `Ready. Press play or ${mod}+Enter to hear the composition.${warningText(value.compiled.warnings)}`,
+      `准备就绪。按“播放”或 ${mod}+Enter 试听作品。${warningText(value.compiled.warnings)}`,
     );
   } catch (error) {
     if (token !== generation) return;
@@ -1448,7 +1444,7 @@ play.onclick = playPause;
 arrangement.onSeek = seekTo;
 $("stop").onclick = () => {
   stop();
-  status("Stopped.");
+  status("已停止。");
 };
 intensityInput.oninput = () => {
   intensity = Number(intensityInput.value) / 100;
@@ -1464,7 +1460,7 @@ const codeKey = "walzer:code-collapsed";
 function setCodeCollapsed(collapsed: boolean) {
   studio.classList.toggle("code-collapsed", collapsed);
   const toggle = $("code-toggle"),
-    label = collapsed ? "Show code" : "Hide code";
+    label = collapsed ? "显示代码" : "隐藏代码";
   toggle.setAttribute("aria-expanded", String(!collapsed));
   toggle.setAttribute("aria-label", label);
   toggle.title = `${label} (E)`;
@@ -1591,7 +1587,7 @@ async function exportCompile(): Promise<Prepared> {
 }
 $<HTMLButtonElement>("export-score").onclick = () =>
   void busy($("export-score"), async () => {
-    status("Packing score and samples…", "busy");
+    status("正在打包乐谱和采样…", "busy");
     const prepared = await exportCompile();
     download(
       packedScore(prepared, 2),
@@ -1599,19 +1595,19 @@ $<HTMLButtonElement>("export-score").onclick = () =>
       "application/json",
     );
     status(
-      `Score exported as JSON with its samples.${missingText(prepared)}${unverifiedText(prepared)}`,
+      `乐谱已连同采样导出为 JSON。${missingText(prepared)}${unverifiedText(prepared)}`,
     );
   });
 $<HTMLButtonElement>("export-wav").onclick = () =>
   void busy($("export-wav"), async () => {
-    status("Rendering WAV…", "busy");
+    status("正在渲染 WAV…", "busy");
     const prepared = await exportCompile();
     const tail = exportTail(prepared.score);
     if (prepared.score.seconds + tail > 240)
       throw new Error(
         "Browser export is limited to four minutes. Use the native renderer for longer pieces.",
       );
-    status("Rendering WAV…", "busy");
+    status("正在渲染 WAV…", "busy");
     const module = await wasmModule();
     renderWorker?.terminate();
     const worker = new Worker(new URL("./render.worker.ts", import.meta.url), {
@@ -1622,7 +1618,7 @@ $<HTMLButtonElement>("export-wav").onclick = () =>
     const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
       const timeout = setTimeout(() => {
         worker.terminate();
-        reject(new Error("Audio render timed out."));
+        reject(new Error("音频渲染超时。"));
       }, 180000);
       worker.onmessage = ({ data }) => {
         clearTimeout(timeout);
@@ -1632,7 +1628,7 @@ $<HTMLButtonElement>("export-wav").onclick = () =>
       worker.onerror = (e) => {
         clearTimeout(timeout);
         worker.terminate();
-        reject(new Error(e.message || "The render worker failed."));
+        reject(new Error(e.message || "渲染 worker 出错。"));
       };
       worker.postMessage(
         {
@@ -1647,7 +1643,7 @@ $<HTMLButtonElement>("export-wav").onclick = () =>
     });
     download(bytes, `${currentExample}.wav`, "audio/wav");
     status(
-      `WAV ready: one loop plus its tail, stereo, 48 kHz.${missingText(prepared)}${unverifiedText(prepared)}`,
+      `WAV 已就绪：一个循环加尾音，立体声，48 kHz。${missingText(prepared)}${unverifiedText(prepared)}`,
     );
   });
 
@@ -1660,4 +1656,4 @@ window.addEventListener("beforeunload", () => {
 setPlayButton("idle");
 intensityInput.dispatchEvent(new Event("input"));
 if (examples.length) void choose(currentExample);
-else status("No examples found in examples/*.music.js.", "error");
+else status("在 examples/*.music.js 中未找到示例。", "error");

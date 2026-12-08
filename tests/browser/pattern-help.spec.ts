@@ -37,63 +37,59 @@ test("hover help explains names and mini-notation by where a string is used", as
   await write(page, CODE.slice(OPT_IN.length));
   let help = await hover(page, '"bd', 0, 1);
   await expect(help).toContainText(
-    "is a bank of the drum machines pack. Add samples('github:geikha/tidal-drum-machines')",
+    "是鼓机音色包中的音色库。添加samples('github:geikha/tidal-drum-machines')",
   );
   await write(page, CODE);
 
   // A sound in a bank: the drum machine's sample, fetched at runtime without a license.
   help = await hover(page, '"bd', 0, 1);
-  await expect(help).toContainText('Sound "bd"');
+  await expect(help).toContainText('音色"bd"');
   await expect(help).toContainText("RolandTR909_bd");
-  await expect(help).toContainText("no verified license");
+  await expect(help).toContainText("没有经过核实的许可证");
   // The step grid comes from the pattern engine: hh*<2 4> alternates per cycle.
   await expect(help.locator(".ph-bar")).toHaveCount(2);
-  await expect(help.locator(".ph-foot")).toContainText(
-    "Repeats every 2 cycles",
-  );
+  await expect(help.locator(".ph-foot")).toContainText("每2个周期重复一次");
   // A patterned factor.
   help = await hover(page, "*<2 4>");
-  await expect(help).toContainText("Faster by a pattern");
+  await expect(help).toContainText("按模式加速");
   // Degrees with a scale on the chain are notes; the grid shows them as notes.
   help = await hover(page, '"0 2 4', 0, 3);
-  await expect(help).toContainText("Scale degree 2 of C:minor: Eb3");
+  await expect(help).toContainText("C:minor的音阶级数2：Eb3");
   await expect(help.locator(".ph-step").first()).toHaveText("C3");
   // A bundled soundfont.
   help = await hover(page, "gm_piano", 0, 2);
-  await expect(help).toContainText("Bundled with Walzer");
+  await expect(help).toContainText("随Walzer打包");
   // A constant takes its kind from its use: chord symbols with their voicing.
   help = await hover(page, "<Am7", 0, 2);
-  await expect(help).toContainText("Chord Am7: A minor seventh");
-  await expect(help).toContainText("With .voicing()");
+  await expect(help).toContainText("和弦Am7：A小七和弦");
+  await expect(help).toContainText("使用.voicing()");
   // Control composites, euclid, random removal, masks.
   help = await hover(page, "300:10", 0, 1);
-  await expect(help).toContainText("cutoff 300, resonance 10");
+  await expect(help).toContainText("cutoff 300，resonance 10");
   help = await hover(page, "(3,8,2)");
-  await expect(help).toContainText(
-    "3 hits spread as evenly as possible over 8 steps, rotated by 2",
-  );
+  await expect(help).toContainText("3次击打尽可能均匀地分布在8步中，旋转2步");
   help = await hover(page, "jvbass?", 0, 6);
-  await expect(help).toContainText("Leaves the event out at random");
+  await expect(help).toContainText("随机略去该事件");
   help = await hover(page, '"1 0 1 1', 0, 3);
-  await expect(help).toContainText("silent in this step");
+  await expect(help).toContainText("此步中模式静音");
   await expect(help.locator(".ph-off").first()).toBeVisible();
   // Notes: MIDI and frequency.
   help = await hover(page, "e4 g4");
-  await expect(help).toContainText("Note e4: MIDI 64, 329.63 Hz");
+  await expect(help).toContainText("音符e4：MIDI 64，329.63 Hz");
   // Names: functions, methods and controls with aliases.
   help = await hover(page, "voicing", 0, 2);
   await expect(help).toContainText(".voicing()");
   await expect(help.locator("code").first()).toHaveText(".voicing()");
   help = await hover(page, "lpf", 0, 1);
-  await expect(help).toContainText("Low-pass filter");
-  await expect(help).toContainText("Same as cutoff");
+  await expect(help).toContainText("低通滤波器");
+  await expect(help).toContainText("同cutoff");
   help = await hover(page, "setcps", 0, 2);
-  await expect(help).toContainText("cycles (bars) per second");
+  await expect(help).toContainText("每秒周期（小节）数");
 
   // Hovers follow playback without errors.
   await playing(page);
   help = await hover(page, '"bd', 0, 1);
-  await expect(help.locator(".ph-clock")).toContainText("Now: bar");
+  await expect(help.locator(".ph-clock")).toContainText("当前：第");
   await page.locator("#stop").click();
   expect(errors).toEqual([]);
 });
@@ -116,7 +112,7 @@ test("completions offer methods, controls, sounds with their source and harmony"
   ).toContainText("= cutoff");
   await expect(
     (await complete('$: s("gm_fl')).locator("li", { hasText: "gm_flute" }),
-  ).toContainText("on demand");
+  ).toContainText("按需下载");
   // Drum machines are offered only once the document loads their pack: without it, no
   // bank completes.
   await page.locator("#editor").fill('$: s("bd").bank("Roland');
@@ -134,7 +130,7 @@ test("completions offer methods, controls, sounds with their source and harmony"
         hasText: "RolandTR909",
       })
       .first(),
-  ).toContainText("no license");
+  ).toContainText("未公布许可证");
   await expect(await complete('$: chord("Cm')).toContainText("m7");
   await expect(await complete('$: chord("C").voicing().dict("')).toContainText(
     "lefthand",

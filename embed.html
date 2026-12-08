@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0c0e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
-    <title>Walzer in an app</title>
+    <title>在应用中使用 Walzer</title>
     <style>
       :root {
         color-scheme: dark;
@@ -79,14 +79,14 @@
   </head>
   <body>
     <main>
-      <h1>Walzer in an app</h1>
+      <h1>在应用中使用 Walzer</h1>
       <p>
-        A song written as a JavaScript module and played with
-        <code>play()</code>. Raise the intensity and the layers join in time.
+        一首以 JavaScript 模块编写、通过
+        <code>play()</code> 播放的歌曲。调高强度，各声部层会按节拍逐一加入。
       </p>
-      <button id="play" aria-pressed="false">Play</button>
+      <button id="play" aria-pressed="false">播放</button>
       <label
-        >Intensity <output id="level">0.30</output>
+        >强度 <output id="level">0.30</output>
         <input
           id="intensity"
           type="range"
@@ -96,7 +96,7 @@
           value="0.3"
         />
       </label>
-      <div id="status" role="status">Stopped</div>
+      <div id="status" role="status">已停止</div>
     </main>
     <script type="module" src="/web/embed.ts"></script>
   </body>

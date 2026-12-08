@@ -17,7 +17,7 @@ const code = (page: Page) =>
   });
 
 async function ready(page: Page) {
-  await expect(page.locator("#compile-state")).toHaveText("compiles");
+  await expect(page.locator("#compile-state")).toHaveText("编译通过");
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
     "ready",
@@ -120,7 +120,7 @@ test("a computed track setting is explained instead of overwritten", async ({
   await page.locator("#editor").fill(computed);
   await ready(page);
   await drag(page, 0, 3, 2);
-  await expect(page.locator("#status")).toContainText("computed in code");
+  await expect(page.locator("#status")).toContainText("是在代码中计算出来的");
   expect(await code(page)).toContain("during(`${2}-4`)");
 });
 
@@ -130,11 +130,15 @@ test("timeline edits take over live while playing", async ({ page }) => {
   await page.locator("#editor").fill(source);
   await ready(page);
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await drag(page, 1, 3, 2);
   await expect.poll(() => code(page)).toContain('.during("4-8")');
-  await expect(page.locator("#compile-state")).toHaveText(/next: bar/);
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /下一处：第 \d+ 小节/,
+  );
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await expect(page.locator(".lane-label").nth(1)).toHaveAttribute(
     "data-clips",
     "1",
@@ -179,9 +183,9 @@ test("labeled tracks are edited in place; patterned gains go to postgain; $: lan
   // A $: track has no name in the code to find again.
   const anonymous = page.locator(".lane-label").nth(2);
   await expect(anonymous.locator(".lane-gain")).toBeDisabled();
-  await expect(anonymous).toHaveAttribute("title", /\$1: .*numbered/);
+  await expect(anonymous).toHaveAttribute("title", /\$1: .*编号/);
   await drag(page, 2, 1.5, 2);
-  await expect(page.locator("#status")).toContainText("Give it a name");
+  await expect(page.locator("#status")).toContainText("请给它起个名字");
   expect(await code(page)).toContain('$: s("~ cp")\n');
 
   // Undo restores the code before the gain edit.

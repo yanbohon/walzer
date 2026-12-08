@@ -294,7 +294,7 @@ export class Arrangement {
     if (!input) return;
     const reason = this.editing
       ? this.editing.locked?.(name)
-      : "Timeline editing is not available.";
+      : "无法在时间线上编辑。";
     input.disabled = reason !== undefined;
     input.title = reason ?? "";
     label.classList.toggle("is-locked", reason !== undefined);
@@ -329,7 +329,7 @@ export class Arrangement {
     gain.min = "0";
     gain.max = "100";
     gain.step = "any";
-    gain.setAttribute("aria-label", `${name} gain`);
+    gain.setAttribute("aria-label", `${name} 增益`);
     const value = document.createElement("span");
     value.className = "lane-gain-value";
     value.setAttribute("aria-hidden", "true");
@@ -373,7 +373,7 @@ export class Arrangement {
       const gate = document.createElement("span");
       gate.className = "lane-gate";
       gate.textContent = `≥${Math.round(intensity * 100)}`;
-      gate.title = `Intensity ≥ ${Math.round(intensity * 100)}%`;
+      gate.title = `强度 ≥ ${Math.round(intensity * 100)}%`;
       el.append(gate);
     }
     return el;
@@ -413,7 +413,7 @@ export class Arrangement {
     });
     this.canvas.dataset.waveforms = "loading";
     this.canvas.setAttribute("aria-busy", "true");
-    if (this.waveforms.some((w) => !w)) this.status.textContent = "Rendering…";
+    if (this.waveforms.some((w) => !w)) this.status.textContent = "渲染中…";
     this.status.title = "";
     // Rebuild lane headers only when the lanes change, so a focused gain slider stays focused.
     const lanes = JSON.stringify(
@@ -483,7 +483,7 @@ export class Arrangement {
           this.stale[data.track] = 1;
           this.labels[data.track].dataset.waveform = "ready";
           this.labels[data.track].dataset.peak = String(data.peak);
-          this.status.textContent = `Rendering… ${this.waveforms.filter(Boolean).length}/${this.labels.length}`;
+          this.status.textContent = `渲染中… ${this.waveforms.filter(Boolean).length}/${this.labels.length}`;
         }
         this.redraw();
       };
@@ -689,7 +689,7 @@ export class Arrangement {
       ctx.setLineDash([]);
       if (width - songEnd > 30) {
         ctx.fillStyle = dim;
-        ctx.fillText("TAIL", songEnd + 5, RULER / 2 + 2);
+        ctx.fillText("尾音", songEnd + 5, RULER / 2 + 2);
       }
     }
     score.tracks.forEach((track, lane) => {
@@ -755,9 +755,7 @@ export class Arrangement {
         if (!waveform && clipWidth > 80) {
           ctx.fillStyle = dim;
           ctx.fillText(
-            this.canvas.dataset.waveforms === "error"
-              ? "unavailable"
-              : "loading…",
+            this.canvas.dataset.waveforms === "error" ? "不可用" : "加载中…",
             left + 6,
             center,
           );

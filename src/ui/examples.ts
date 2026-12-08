@@ -36,65 +36,11 @@ const known: Record<
   string,
   Pick<Song, "kind" | "text" | "color"> & { notes: Record<string, string> }
 > = {
-  kanal: {
-    kind: "Dark synth",
-    text: "Synth arps down in the tunnels.",
-    color: "#ff5468",
-    notes: {
-      fable: "Interlocking arps open in the dark.",
-      neon: "Noir arps, an 80s snare.",
-      astra: "A 3+3+2 pulse arp, footsteps.",
-    },
-  },
-  melange: {
-    kind: "Progressive house",
-    text: "A folk hook over a house drop.",
-    color: "#ffaa3c",
-    notes: {
-      fable: "A folky hook over pumping supersaws.",
-      neon: "Piano chops, a big drop.",
-      astra: "A piano reel, a whistle drop.",
-    },
-  },
-  wolkerl: {
-    kind: "Future bass",
-    text: "Vocal chops among the clouds.",
-    color: "#9ff0d6",
-    notes: {
-      fable: "Leaping vocal chops, shimmering chords.",
-      neon: "Vowels on their own notes.",
-      astra: "Four vowels, a harp break.",
-    },
-  },
-  krampus: {
-    kind: "Hardstyle",
-    text: "A distorted kick, a winter drop.",
-    color: "#e8e9ec",
-    notes: {
-      fable: "A distorted kick that plays the bass.",
-      neon: "Two drops, three-layer kick.",
-      astra: "A bell call in the snow.",
-    },
-  },
-  dahoam: {
-    kind: "Hometown theme",
-    text: "Marimba and flute, back home.",
-    color: "#3ee0b0",
-    notes: {
-      fable: "A marimba tune, a flute answer.",
-      neon: "Marimba, flute, kalimba.",
-      astra: "F major, a flute bridge.",
-    },
-  },
-  servus: {
-    kind: "Boot ident",
-    text: "A console boot ident, played once.",
-    color: "#3cc8ec",
-    notes: {
-      fable: "A swell, a boom, glass in a big hall.",
-      neon: "Dark to bright on one boom.",
-      astra: "One strike, chimes and bells.",
-    },
+  "full-throttle": {
+    kind: "像素科技发布片",
+    text: "F# 小调的 30 秒发布片配乐：芯片琶音、supersaw 落拍，片尾钟琴声音 logo。",
+    color: "#3fd3a6",
+    notes: {},
   },
 };
 const fallbackColors = ["#9ff0d6", "#ff9aa6", "#a3a7b0", "#ffaa3c"];
@@ -117,7 +63,7 @@ const rank = (list: string[], value: string) => {
 };
 
 export const modelName = (model: string) =>
-  model ? model[0]!.toUpperCase() + model.slice(1) : "Open";
+  model ? model[0]!.toUpperCase() + model.slice(1) : "播放";
 
 const files = Object.entries(sources).map(([path, source]) => {
   const id = /([^/]+)\.music\.js$/.exec(path)![1]!;
@@ -145,11 +91,9 @@ export const songs: Song[] = [...new Set(files.map((f) => f.song))]
           model,
           source,
           title: titleOf(source, id),
-          kind: meta?.kind ?? "Sketch",
+          kind: meta?.kind ?? "草稿",
           text:
-            meta?.notes[model] ??
-            comment ??
-            "A composition in the examples folder.",
+            meta?.notes[model] ?? comment ?? "examples 文件夹中的一首作品。",
           color,
         };
       });
@@ -157,7 +101,7 @@ export const songs: Song[] = [...new Set(files.map((f) => f.song))]
     return {
       id: song,
       title,
-      kind: meta?.kind ?? "Sketch",
+      kind: meta?.kind ?? "草稿",
       text: meta?.text ?? versions[0]!.text,
       color,
       versions,

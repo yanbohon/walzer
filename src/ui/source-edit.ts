@@ -276,13 +276,13 @@ class Source {
     const found = this.definitions.filter((d) => d.name === name).at(-1);
     if (found?.how === "anonymous" || (!found && /^\$\d+$/.test(name)))
       throw new Error(
-        `"${name}" is a $: track; they are numbered as they run, so the timeline cannot find it again. Give it a name (drums: …) to edit it here.`,
+        `"${name}" 是一条 $: 音轨；这类音轨按运行顺序编号，时间线无法再次定位它。请给它起个名字（如 drums: …），即可在这里编辑。`,
       );
     if (!found)
       throw new Error(
         name === "main"
-          ? 'This song has no named tracks. Write "main: …" (or any name) before the pattern to edit it from the timeline.'
-          : `Track "${name}" is not written as a label (${name}: …), .p("${name}") or a song() key, so it cannot be edited from the timeline.`,
+          ? '这首歌没有命名的音轨。在模式前写上 "main: …"（或任意名字），即可在时间线上编辑。'
+          : `音轨 "${name}" 不是以标签（${name}: …）、.p("${name}") 或 song() 键的形式写的，因此无法在时间线上编辑。`,
       );
     return found;
   }
@@ -295,9 +295,7 @@ class Source {
       const id = this.slice(own),
         value = this.constants.get(id);
       if (!value)
-        throw new Error(
-          `Track "${name}" needs a const definition to be edited from the timeline.`,
-        );
+        throw new Error(`音轨 "${name}" 需要有 const 定义才能在时间线上编辑。`);
       const shorthand = !!definition.shorthand;
       // A constant that other code builds on keeps its value; the track overrides it.
       if ((this.uses.get(id) ?? 0) + (shorthand ? 1 : 0) > 1) {
@@ -384,7 +382,7 @@ const round = (value: number, digits: number) =>
   String(Math.round(value * 10 ** digits) / 10 ** digits);
 
 const computed = (name: string, what: string) =>
-  new Error(`The ${what} of "${name}" is computed in code; edit it there.`);
+  new Error(`"${name}" 的 ${what} 是在代码中计算出来的，请在代码中修改。`);
 
 /** The bar windows written for a track; `to` is Infinity when it plays until the end. */
 export function trackWindows(source: string, name: string): BarWindow[] {
@@ -393,7 +391,7 @@ export function trackWindows(source: string, name: string): BarWindow[] {
   if (!call) return [[0, Infinity]];
   const first = args(call.args)[0];
   const text = first && code.string(first);
-  if (text === undefined) throw computed(name, "bars");
+  if (text === undefined) throw computed(name, "小节");
   return barRanges(text);
 }
 
@@ -445,7 +443,7 @@ export function setTrackGain(
   current?: number,
 ): SourceChange[] {
   if (!Number.isFinite(gain) || gain < 0 || gain > 2)
-    throw new Error("Gain must be between 0 and 2.");
+    throw new Error("增益必须介于 0 和 2 之间。");
   const code = new Source(source),
     site = code.site(name);
   const gainCall = site.calls.find((c) => c.name === "gain");
@@ -461,7 +459,7 @@ export function setTrackGain(
   const post = single(postCall);
   if (postCall && post === undefined)
     throw new Error(
-      `The postgain of "${name}" is computed in code; edit it there.`,
+      `"${name}" 的 postgain 是在代码中计算出来的，请在代码中修改。`,
     );
   const replace = (call: Call | undefined, value: string, method: string) => {
     if (call && !call.inherited) {
@@ -486,9 +484,7 @@ export function setTrackGain(
       ? current / (post ?? 1)
       : undefined;
   if (base === undefined || !(base > 0))
-    throw new Error(
-      `The gain of "${name}" is a pattern that starts at 0; edit it in the code.`,
-    );
+    throw new Error(`"${name}" 的增益是一个从 0 开始的模式，请在代码中修改。`);
   return replace(postCall, round(gain / base, 3), "postgain");
 }
 
@@ -526,7 +522,7 @@ function bounded(
   name: string,
 ): number {
   if (!Number.isFinite(value) || value < min || value > max)
-    throw new Error(`${name} must be between ${min} and ${max}.`);
+    throw new Error(`${name} 必须介于 ${min} 和 ${max} 之间。`);
   return value;
 }
 

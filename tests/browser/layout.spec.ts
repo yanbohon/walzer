@@ -59,41 +59,43 @@ test("compositions open in a modal from the top bar or with O", async ({
   await open(page);
   await write(page, `setcps(1)\n$: s("bd sd")`);
   const library = page.locator("#library");
-  // Each song is listed once, with a button per model that wrote a version of it;
-  // Kanal comes first, and its first version is open.
+  // Each song is listed once, with a button per version of it. The only song, Full
+  // Throttle, has a single version, labelled 播放; it is open.
   const songs = page.locator(".song");
-  expect(await songs.count()).toBeGreaterThan(1);
-  await expect(songs.first().locator("strong")).toHaveText("Kanal");
-  await expect(songs.first().locator("[data-example]")).toHaveText([
-    "Fable",
-    "Neon",
-    "Astra",
-  ]);
-  await expect(page.locator("#library-title")).toHaveText(
-    `${await songs.first().locator("strong").textContent()} (Fable)`,
-  );
+  await expect(songs).toHaveCount(1);
+  const song = songs.first();
+  await expect(song.locator("strong")).toHaveText("Full Throttle");
+  await expect(song.locator(".example-kind")).toHaveText("像素科技发布片");
+  await expect(song.locator("[data-example]")).toHaveText(["播放"]);
+  await expect(page.locator("#library-title")).toHaveText("Full Throttle");
+  await expect(page.locator("#filename")).toHaveText("full-throttle.music.js");
 
   await page.locator("#open-library").click();
   await expect(library).toBeVisible();
   await expect(page.locator(".version.selected")).toBeFocused();
-  await expect(page.locator(".version.selected")).toHaveText("Fable");
-  // Arrow keys move along a song's name and versions and down to the same column.
+  await expect(page.locator(".version.selected")).toHaveText("播放");
+  // Arrow keys move along a song's name and versions, wrapping around; up and down keep
+  // the column (with one song, the row wraps onto itself).
   await page.keyboard.press("ArrowLeft");
-  await expect(songs.first().locator("[data-song]")).toBeFocused();
+  await expect(song.locator("[data-song]")).toBeFocused();
   await page.keyboard.press("ArrowRight");
+  await expect(song.locator("[data-example]")).toBeFocused();
   await page.keyboard.press("ArrowRight");
-  await expect(songs.first().getByText("Neon")).toBeFocused();
+  await expect(song.locator("[data-song]")).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(songs.nth(1).getByText("Neon")).toBeFocused();
+  await expect(song.locator("[data-song]")).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowUp");
+  await expect(song.locator("[data-example]")).toBeFocused();
   // The syntax reference covers the language, and says what pasted code may expect.
   await expect(page.locator(".reference-body h3")).toHaveText([
-    "Tracks are labels",
-    "Mini-notation",
-    "Controls",
-    "Harmony",
-    "Sounds",
-    "Song",
-    "Pasted code",
+    "音轨即标签",
+    "迷你记法",
+    "控制参数",
+    "和声",
+    "音色",
+    "歌曲",
+    "粘贴的代码",
   ]);
   await page.keyboard.press("Escape");
   await expect(library).toBeHidden();
@@ -103,21 +105,20 @@ test("compositions open in a modal from the top bar or with O", async ({
   await page.locator(".arrangement").click();
   await page.keyboard.press("o");
   await expect(library).toBeVisible();
-  const second = songs.nth(1).getByText("Astra");
-  const id = (await second.getAttribute("data-example"))!;
-  const title = (await songs.nth(1).locator("strong").textContent())!;
-  await second.click();
+  const version = song.locator("[data-example]");
+  await expect(version).toHaveAttribute("data-example", "full-throttle");
+  await version.click();
   await expect(library).toBeHidden();
-  await expect(page.locator("#library-title")).toHaveText(`${title} (Astra)`);
-  await expect(page.locator("#filename")).toHaveText(`${id}.music.js`);
+  await expect(page.locator("#library-title")).toHaveText("Full Throttle");
+  await expect(page.locator("#filename")).toHaveText("full-throttle.music.js");
+  await expect(version).toHaveAttribute("aria-pressed", "true");
 
-  // The song's name opens one of its other versions at random.
+  // The song's name opens one of its versions at random (here, the only one).
   await page.locator("#open-library").click();
-  await songs.nth(1).locator("[data-song]").click();
+  await song.locator("[data-song]").click();
   await expect(library).toBeHidden();
-  await expect(page.locator("#library-title")).toHaveText(
-    new RegExp(`^${title} \\((Fable|Neon)\\)$`),
-  );
+  await expect(page.locator("#library-title")).toHaveText("Full Throttle");
+  await expect(song).toHaveClass(/selected/);
 
   // Typing o in the editor types; a backdrop click closes the modal.
   await page.locator("#editor").click();

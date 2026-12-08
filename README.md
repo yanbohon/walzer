@@ -16,7 +16,9 @@
 </p>
 
 <p align="center">
-  <a href="https://dominikscholz.github.io/walzer/">Open the browser editor</a>
+  <a href="https://dominikscholz.github.io/walzer/">Open the browser editor</a> ·
+  <a href="https://yanbohon.github.io/walzer/">中文版编辑器</a> ·
+  <a href="README.zh-CN.md">简体中文说明</a>
 </p>
 
 ![The Walzer editor](docs/images/screenshot.png)
@@ -110,8 +112,7 @@ Open http://127.0.0.1:4173, pick an example and press **Play** (or Ctrl/Cmd+Ente
 ## Render from the command line
 
 ```sh
-npm run render -- examples/melange-fable.music.js --wasm
-npm run render -- examples/kanal-fable.music.js --wasm
+npm run render -- examples/full-throttle.music.js --wasm
 ```
 
 This writes WAV files to `artifacts/`. To use the native engine instead, run `npm run native:build` once and drop `--wasm`. See [native integration](docs/NATIVE.md) to embed it in an app or game.

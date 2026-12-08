@@ -80,7 +80,7 @@ export async function open(page: Page, errors?: string[]) {
 export async function write(page: Page, code: string) {
   await page.locator("#editor").fill(code);
   await expect(page.locator("#compile-state")).toHaveText(
-    /compiles|next: bar|live from bar/,
+    /^(编译通过|下一处：第 \d+ 小节|自第 \d+ 小节起生效)$/,
   );
 }
 

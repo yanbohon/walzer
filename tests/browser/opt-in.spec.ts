@@ -4,9 +4,9 @@ import { test, expect, type Page } from "@playwright/test";
 import { code, open, toneWav, write } from "./helpers.ts";
 
 const DIRT_LINE =
-  "samples('github:tidalcycles/dirt-samples'); // no overall licence (some folders have their own terms): fetched at runtime, do not ship";
+  "samples('github:tidalcycles/dirt-samples'); // 合集无统一许可证（部分文件夹有各自的条款）：运行时获取，勿随作品发布";
 const MACHINES_LINE =
-  "samples('github:geikha/tidal-drum-machines'); // no licence published: fetched at runtime, do not ship";
+  "samples('github:geikha/tidal-drum-machines'); // 未公布许可证：运行时获取，勿随作品发布";
 
 // No real network: samples fetched from other hosts get a tone.
 test.beforeEach(async ({ page, baseURL }) => {
@@ -48,10 +48,10 @@ test("pasted code that names a Dirt-Samples sound gets the line that loads it", 
   await expect.poll(() => code(page)).toContain(DIRT_LINE);
   expect(await code(page)).toBe(`${DIRT_LINE}\n$: s("arpy*4").note("c e g b")`);
   await expect(page.locator("#status")).toContainText(
-    "Added the line that loads Dirt-Samples",
+    "已为粘贴的代码添加加载 Dirt-Samples 的语句",
   );
   await expect(page.locator("#compile-state")).toHaveText(
-    /compiles|next: bar|live from bar/,
+    /^(编译通过|下一处：第 \d+ 小节|自第 \d+ 小节起生效)$/,
   );
   // One undoable change: undo takes the added line away and leaves the pasted code.
   await page.keyboard.press("ControlOrMeta+z");
@@ -64,11 +64,11 @@ test("typed code gets a warning instead of a line", async ({ page }) => {
   await open(page, errors);
   await write(page, `$: s("arpy*4")`);
   await expect(page.locator("#compile-state")).toHaveText(
-    /compiles|next: bar|live from bar/,
+    /^(编译通过|下一处：第 \d+ 小节|自第 \d+ 小节起生效)$/,
   );
   expect(await code(page)).toBe(`$: s("arpy*4")`);
   await expect(page.locator("#status")).toContainText(
-    `"arpy" is a Dirt-Samples sound. Add samples('github:tidalcycles/dirt-samples')`,
+    `"arpy"是Dirt-Samples中的音色。添加samples('github:tidalcycles/dirt-samples')`,
   );
   expect(errors).toEqual([]);
 });
@@ -81,7 +81,7 @@ test("a paste adds only the packs it newly needs", async ({ page }) => {
   await write(page, `$: s("arpy*4")`);
   await paste(page, `\n$: s("hh*8").gain(0.5)`);
   await expect(page.locator("#compile-state")).toHaveText(
-    /compiles|next: bar|live from bar/,
+    /^(编译通过|下一处：第 \d+ 小节|自第 \d+ 小节起生效)$/,
   );
   await page.waitForTimeout(500);
   expect(await code(page)).toBe(`$: s("arpy*4")\n$: s("hh*8").gain(0.5)`);

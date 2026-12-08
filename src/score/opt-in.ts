@@ -17,12 +17,14 @@ export const DIRT_LICENSE =
   "mixed/unverified: no collection-wide licence, some folders carry their own terms (fetched at runtime)";
 export const MACHINES_LICENSE = "none published (fetched at runtime)";
 
+const KIND = { sound: "音色", bank: "音色库" } as const;
+
 export const OPT_IN: Record<
   GatedPack,
   {
-    /** The collection's name, as it reads in the middle of a sentence. */
+    /** The collection's name, as it reads in a sentence. */
     title: string;
-    /** "a … sound" or "a … bank" of this collection, after "is". */
+    /** "… sound" or "… bank" of this collection, after "是". */
     member: (kind: "sound" | "bank") => string;
     /** The `samples()` argument that loads it. */
     spec: string;
@@ -34,17 +36,17 @@ export const OPT_IN: Record<
 > = {
   dirt: {
     title: "Dirt-Samples",
-    member: (kind) => `a Dirt-Samples ${kind}`,
+    member: (kind) => `Dirt-Samples中的${KIND[kind]}`,
     spec: "github:tidalcycles/dirt-samples",
-    short: "no overall licence; not for shipping",
-    note: "no overall licence (some folders have their own terms): fetched at runtime, do not ship",
+    short: "合集无统一许可证，勿随作品发布",
+    note: "合集无统一许可证（部分文件夹有各自的条款）：运行时获取，勿随作品发布",
   },
   machines: {
-    title: "the drum machines pack",
-    member: (kind) => `a ${kind} of the drum machines pack`,
+    title: "鼓机音色包",
+    member: (kind) => `鼓机音色包中的${KIND[kind]}`,
     spec: "github:geikha/tidal-drum-machines",
-    short: "no licence published; not for shipping",
-    note: "no licence published: fetched at runtime, do not ship",
+    short: "未公布许可证，勿随作品发布",
+    note: "未公布许可证：运行时获取，勿随作品发布",
   },
 };
 
@@ -61,19 +63,18 @@ export function optInLine(pack: GatedPack, callee = "samples"): string {
   return `${optInCall(pack, callee)}; // ${OPT_IN[pack].note}`;
 }
 
-/** `text` with its first letter in upper case, to start a sentence. */
-export function capitalized(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 /**
  * The warning for a sound or bank that only an opt-in pack holds. `what` is the quoted
- * name (`"arpy"`) or a description (`bank "RolandTR909"`).
+ * name (`"arpy"`) or a description (`音色库"RolandTR909"`); `kind` says whether the pack
+ * holds it as a sound or as a bank.
  */
-export function gatedMessage(what: string, pack: GatedPack): string {
+export function gatedMessage(
+  what: string,
+  pack: GatedPack,
+  kind: "sound" | "bank" = "sound",
+): string {
   const { member, short } = OPT_IN[pack];
-  const bank = what.startsWith("bank");
-  return `${capitalized(what)} is ${member(bank ? "bank" : "sound")}. Add ${optInCall(pack)} to fetch it at runtime (${short}).`;
+  return `${what}是${member(kind)}。添加${optInCall(pack)}后会在运行时获取它（${short}）。`;
 }
 
 /** Files of the opt-in packs' repositories (`ritchse/…` is the drum machines pack's earlier home). */

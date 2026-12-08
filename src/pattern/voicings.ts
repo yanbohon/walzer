@@ -376,16 +376,12 @@ export const voicingDictionaries: readonly string[] = Object.keys(STYLES);
 
 /** One line on each voicing style, for the editor's help. */
 export const VOICING_STYLE_HELP: Readonly<Record<string, string>> = {
-  ireal:
-    "four voices, root to seventh with the chord's tensions, in open drop-2 voicings",
-  "ireal-ext":
-    "five voices with an added colour tone (usually the ninth), in drop-2 voicings",
-  lefthand:
-    "rootless left-hand voicings of seventh and sixth chords: 3-5-7-9 or 7-9-3-5",
-  triads: "the triad in close position: root position and both inversions",
-  guidetones:
-    "the third and seventh of seventh and sixth chords, either way up",
-  legacy: "four voices in close position, every inversion",
+  ireal: "四声部，从根音到七音并带上和弦的延伸音，采用开放的drop-2排列",
+  "ireal-ext": "五声部，额外加一个色彩音（通常是九音），采用drop-2排列",
+  lefthand: "七和弦与六和弦的无根音左手排列：3-5-7-9或7-9-3-5",
+  triads: "密集排列的三和弦：原位及两个转位",
+  guidetones: "七和弦与六和弦的三音和七音，上下顺序皆可",
+  legacy: "密集排列的四声部，包含所有转位",
 };
 
 /**

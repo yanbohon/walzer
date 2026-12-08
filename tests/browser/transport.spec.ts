@@ -24,25 +24,25 @@ test("pause holds playback and seeking jumps to any position", async ({
   const errors: string[] = [];
   await open(page, errors);
   await write(page, SONG);
-  await expect(page.locator("#note-count")).toHaveText(/^16 notes/);
+  await expect(page.locator("#note-count")).toHaveText(/^16 个音符/);
   const play = stateOf(page),
     status = page.locator("#status");
 
   // Stopped: a click parks the playhead, and Play starts there, inside the tone.
   await clickRuler(page, 0.6);
-  await expect(status).toContainText("Play starts at 0:09");
+  await expect(status).toContainText("将从 0:09 开始播放");
   await expect(page.locator("#position")).toHaveText("0:09");
   await expect(page.locator("#playhead")).toBeVisible();
   await play.click();
   await expect(play).toHaveAttribute("data-state", "playing");
-  await expect(play).toHaveAccessibleName("Pause playback");
+  await expect(play).toHaveAccessibleName("暂停播放");
   await expect.poll(() => peak(page)).toBeGreaterThan(0.01);
   expect(await seconds(page)).toBeGreaterThanOrEqual(9);
 
   // Pause: silence, and the position holds.
   await play.click();
   await expect(play).toHaveAttribute("data-state", "paused");
-  await expect(status).toContainText("Paused at");
+  await expect(status).toContainText("已暂停于");
   await expect.poll(() => peak(page)).toBeLessThan(0.0001);
   const held = await seconds(page);
   await page.waitForTimeout(1300);
@@ -97,7 +97,7 @@ test("the loop wraps: the position starts over, the pass counts up and the sound
 pad: note("<c3 g3>").s("triangle").sustain(1).clip(1.5)
 hats: s("hh*4").gain(0.4)`,
   );
-  await expect(page.locator("#note-count")).toContainText("loops");
+  await expect(page.locator("#note-count")).toContainText("循环");
   await expect(page.locator("#duration")).toHaveText("0:02");
   await page.locator("#play").click();
   await expect(page.locator("#play")).toHaveAttribute("data-state", "playing");
@@ -141,7 +141,7 @@ test("edits made while paused apply on resume or at the next seek", async ({
 
   // An edit while paused is queued for a cycle boundary and plays after resuming.
   await page.locator("#editor").fill(EVERYWHERE);
-  await expect(status).toContainText("takes over at bar");
+  await expect(status).toContainText(/将在第 \d+ 小节生效/);
   await expect.poll(() => peak(page)).toBeLessThan(0.0001);
   await play.click();
   await expect.poll(() => peak(page), { timeout: 10000 }).toBeGreaterThan(0.01);
@@ -150,7 +150,7 @@ test("edits made while paused apply on resume or at the next seek", async ({
   await play.click();
   await expect(play).toHaveAttribute("data-state", "paused");
   await page.locator("#editor").fill(SONG);
-  await expect(status).toContainText("takes over at bar");
+  await expect(status).toContainText(/将在第 \d+ 小节生效/);
   await clickRuler(page, 0.05);
   await expect.poll(() => seconds(page)).toBeLessThan(2);
   await play.click();
@@ -173,7 +173,7 @@ test("a jump into a held note picks it up partway through", async ({
     `song({ bpm: 120, bars: 8 })
 lead: note("c4").slow(4).s("sine").sustain(0.7).during("4-8")`,
   );
-  await expect(page.locator("#note-count")).toHaveText(/^1 notes/);
+  await expect(page.locator("#note-count")).toHaveText(/^1 个音符/);
   const play = stateOf(page);
 
   // Starting inside the note, 1.6 s after its onset.
@@ -203,7 +203,7 @@ test("a jump keeps the reverb of the notes before it", async ({ page }) => {
     `song({ bpm: 120, bars: 8 })
 lead: note("c4").s("sine").sustain(0.7).clip(0.2).room(0.9).roomsize(6).during("0-1")`,
   );
-  await expect(page.locator("#note-count")).toHaveText(/^1 notes/);
+  await expect(page.locator("#note-count")).toHaveText(/^1 个音符/);
   const play = stateOf(page);
 
   // Starting 1.6 s in, long after the note has ended: only its reverb can sound.

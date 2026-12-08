@@ -61,7 +61,7 @@ let frame = 0;
 const show = () => {
   if (!player) return;
   const bar = Math.floor(player.position() * encounter.cps) + 1;
-  status.textContent = `Playing · bar ${bar} · loop ${player.loops() + 1}`;
+  status.textContent = `播放中 · 第 ${bar} 小节 · 第 ${player.loops() + 1} 遍`;
   frame = requestAnimationFrame(show);
 };
 
@@ -70,9 +70,9 @@ button.onclick = async () => {
     player.dispose();
     player = undefined;
     cancelAnimationFrame(frame);
-    button.textContent = "Play";
+    button.textContent = "播放";
     button.setAttribute("aria-pressed", "false");
-    status.textContent = "Stopped";
+    status.textContent = "已停止";
     return;
   }
   button.disabled = true;
@@ -82,10 +82,10 @@ button.onclick = async () => {
       audio: audioFolder,
       intensity: Number(slider.value),
       onProgress: (p) =>
-        (status.textContent = `Loading samples… ${p.done}/${p.total}`),
+        (status.textContent = `正在加载采样… ${p.done}/${p.total}`),
     });
     (window as typeof window & { player?: Player }).player = player;
-    button.textContent = "Stop";
+    button.textContent = "停止";
     button.setAttribute("aria-pressed", "true");
     show();
   } catch (error) {

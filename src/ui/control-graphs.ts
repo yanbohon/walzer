@@ -128,13 +128,13 @@ export function envelopePicture(
       {
         x: xa,
         y: top,
-        label: "Attack",
+        label: "起音",
         move: (x) => ({ [keys.attack]: time(x - LEFT) }),
       },
       {
         x: xd,
         y: y(v.sustain),
-        label: "Decay and sustain",
+        label: "衰减与延音",
         move: (x, py) => ({
           [keys.decay]: time(x - xa),
           [keys.sustain]: clamp((base - py) / (base - top), 0, 1),
@@ -143,7 +143,7 @@ export function envelopePicture(
       {
         x: xr,
         y: base,
-        label: "Release",
+        label: "释音",
         move: (x) => ({ [keys.release]: time(x - xh) }),
       },
     ],
@@ -262,7 +262,7 @@ export function filterPicture(
     handles.push({
       x: x(clamp(own.hz, F_LO, F_HI)),
       y: y(at),
-      label: resonant ? "Cutoff and resonance" : "Cutoff",
+      label: resonant ? "截止频率与共振" : "截止频率",
       move: (px, py) => ({
         [keys.hz]: hz(px),
         ...(resonant && {
@@ -581,7 +581,7 @@ export function duckPicture(
     },
     { d: path(points), kind: "line" },
   );
-  labels.push({ x: x(kick), y: TIME_H - 2, text: "kick", align: "middle" });
+  labels.push({ x: x(kick), y: TIME_H - 2, text: "底鼓", align: "middle" });
   return {
     height: TIME_H,
     paths,
@@ -590,7 +590,7 @@ export function duckPicture(
       {
         x: x(kick),
         y: y(low),
-        label: "Amount",
+        label: "强度",
         move: (_, py) => ({
           "duck#0": clamp(1 - (base - py) / (base - top), 0, 1),
         }),
@@ -598,7 +598,7 @@ export function duckPicture(
       {
         x: x(kick + release),
         y: y(1),
-        label: "Release",
+        label: "释音",
         move: (px) => ({
           "duck#1": Math.max(
             0,
@@ -666,9 +666,9 @@ export function panPicture(pan: number, sweep?: [number, number]): Picture {
     height,
     paths,
     labels: [
-      { x: lo, y: height - 3, text: "left" },
-      { x: x(0.5), y: height - 3, text: "center", align: "middle" },
-      { x: hi, y: height - 3, text: "right", align: "end" },
+      { x: lo, y: height - 3, text: "左" },
+      { x: x(0.5), y: height - 3, text: "中", align: "middle" },
+      { x: hi, y: height - 3, text: "右", align: "end" },
     ],
     handles: sweep
       ? []
@@ -676,7 +676,7 @@ export function panPicture(pan: number, sweep?: [number, number]): Picture {
           {
             x: x(p),
             y: mid,
-            label: "Pan",
+            label: "声像",
             move: (px) => ({ pan: clamp((px - lo) / (hi - lo), 0, 1) }),
           },
         ],

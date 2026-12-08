@@ -48,7 +48,7 @@ setcps(1)
 $: s("blip blip:1 blip ~")`,
   );
   await playing(page);
-  await expect(page.locator("#status")).toHaveText(/^Playing\./);
+  await expect(page.locator("#status")).toHaveText(/^播放中。/);
   expect(requests.sort()).toEqual([
     "https://samples.test/blip.wav",
     "https://samples.test/blop.wav",
@@ -91,11 +91,11 @@ b: s("<~ ~ ~ late>")`,
   );
   await playing(page);
   await expect(page.locator("#status")).toHaveText(
-    /^Playing\. 1 more sound loading/,
+    /^播放中。还有 1 个音色正在加载/,
   );
   release();
   await expect(page.locator("#status")).toHaveText(
-    /Every sound is in from bar \d+\./,
+    /自第 \d+ 小节起所有音色均已就位。/,
   );
   await page.locator("#stop").click();
   expect(errors).toEqual([]);
@@ -119,7 +119,7 @@ $: s("bd*4")`,
   );
   await playing(page);
   await expect(page.locator("#status")).toContainText(
-    "Could not load 2 samples (gone:0, away:0); playing the rest.",
+    "有 2 个采样无法加载（gone:0, away:0）；其余部分照常播放。",
   );
   await page.locator("#stop").click();
   expect(errors).toEqual([]);

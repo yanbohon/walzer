@@ -193,7 +193,7 @@ test("without the opt-in, drum-machine banks and Dirt-Samples names stay unresol
   assert.deepEqual(banked.needsOptIn, ["machines"]);
   assert.ok(
     banked.warnings.includes(
-      `Bank "RolandTR909" (RolandTR909_bd) is a bank of the drum machines pack. Add samples('github:geikha/tidal-drum-machines') to fetch it at runtime (no licence published; not for shipping). Until then its events are dropped.`,
+      `音色库"RolandTR909"（RolandTR909_bd）是鼓机音色包中的音色库。添加samples('github:geikha/tidal-drum-machines')后会在运行时获取它（未公布许可证，勿随作品发布）。在此之前，它的事件会被略去。`,
     ),
     banked.warnings.join("\n"),
   );
@@ -201,7 +201,7 @@ test("without the opt-in, drum-machine banks and Dirt-Samples names stay unresol
   assert.deepEqual(dirt.needsOptIn, ["dirt"]);
   assert.ok(
     dirt.warnings.includes(
-      `"arpy" is a Dirt-Samples sound. Add samples('github:tidalcycles/dirt-samples') to fetch it at runtime (no overall licence; not for shipping). Until then it plays as a sine.`,
+      `"arpy"是Dirt-Samples中的音色。添加samples('github:tidalcycles/dirt-samples')后会在运行时获取它（合集无统一许可证，勿随作品发布）。在此之前，它以正弦波播放。`,
     ),
     dirt.warnings.join("\n"),
   );

@@ -446,7 +446,7 @@ class Compiler {
         this.optIns.add(found.optIn);
         this.warn(
           `missing:${found.name}`,
-          `${gatedMessage(`bank "${bank}" (${found.name})`, found.optIn)} Until then its events are dropped.`,
+          `${gatedMessage(`音色库"${bank}"（${found.name}）`, found.optIn, "bank")}在此之前，它的事件会被略去。`,
         );
       } else
         this.warn(
@@ -459,7 +459,7 @@ class Compiler {
       this.optIns.add(found.optIn);
       this.warn(
         `optin:${bank ? `${bank}_${sound}` : sound}`,
-        `${gatedMessage(bank ? `bank "${bank}" (${bank}_${sound})` : `"${sound}"`, found.optIn)} Until then it is looked up only in the sample maps the program loads.`,
+        `${gatedMessage(bank ? `音色库"${bank}"（${bank}_${sound}）` : `"${sound}"`, found.optIn, bank ? "bank" : "sound")}在此之前，只在程序加载的采样映射中查找它。`,
       );
     }
     if (found.kind === "unknown") {
@@ -467,7 +467,7 @@ class Compiler {
         this.optIns.add(found.optIn);
         this.warn(
           `unknown:${sound}`,
-          `${gatedMessage(`"${sound}"`, found.optIn)} Until then it plays as a sine.`,
+          `${gatedMessage(`"${sound}"`, found.optIn)}在此之前，它以正弦波播放。`,
         );
       } else
         this.warn(
@@ -654,7 +654,7 @@ class Compiler {
       this.optIns.add(optIn);
       this.warn(
         `ir:${name}`,
-        `${gatedMessage(`impulse response "${name}"`, optIn)} ${resolved.kind === "sample" ? "Until then it is looked up only in the sample maps the program loads." : "Until then the generated reverb is used."}`,
+        `${gatedMessage(`脉冲响应"${name}"`, optIn)}${resolved.kind === "sample" ? "在此之前，只在程序加载的采样映射中查找它。" : "在此之前，使用生成的混响。"}`,
       );
     }
     if (resolved.kind === "sample") return resolved.asset;

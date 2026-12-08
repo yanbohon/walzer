@@ -389,21 +389,21 @@ function gridElement(result: Grid | Error, speed: number | undefined) {
   }
   const cycleWord =
     speed === 1
-      ? "1 bar"
+      ? "1小节"
       : speed === undefined
-        ? "1 cycle"
-        : `${bar(1 / speed)} bar${1 / speed === 1 ? "" : "s"}`;
+        ? "1个周期"
+        : `${bar(1 / speed)}小节`;
   const foot = document.createElement("div");
   foot.className = "ph-foot";
   foot.textContent =
     span > 1
-      ? `${span} cycles (${cycleWord}/cycle)${period && period !== span ? ` · Repeats every ${period} cycles` : ""}`
-      : `${cycleWord}/row${
+      ? `${span}个周期（每周期${cycleWord}）${period && period !== span ? ` · 每${period}个周期重复一次` : ""}`
+      : `每行${cycleWord}${
           period === 1
             ? ""
             : period
-              ? ` · Repeats every ${period} cycles`
-              : " · first 4 shown"
+              ? ` · 每${period}个周期重复一次`
+              : " · 仅显示前4个"
         }`;
   if (result.note) foot.textContent += ` · ${result.note}`;
   const clock = document.createElement("div");
@@ -430,7 +430,7 @@ function gridElement(result: Grid | Error, speed: number | undefined) {
       cycle = bars * perBar;
     const inCycle = period ? cycle % period : cycle;
     clock.classList.add("ph-playing");
-    clock.textContent = `Now: bar ${Math.floor(bars) + 1}, beat ${Math.floor((bars % 1) * 4) + 1}${period && period > 1 ? `, cycle ${Math.floor(inCycle) + 1} of ${period}` : ""}`;
+    clock.textContent = `当前：第${Math.floor(bars) + 1}小节，第${Math.floor((bars % 1) * 4) + 1}拍${period && period > 1 ? `，第${Math.floor(inCycle) + 1}个周期（共${period}个）` : ""}`;
     const row = span > 1 ? 0 : Math.floor(inCycle);
     const at = span > 1 ? inCycle / span : inCycle % 1;
     if (row < heads.length && at < 1) {
@@ -554,7 +554,7 @@ async function content(
     // Walzer's .duck(amount, release) is not the reference's duck control.
     (widget && site.use === "duck" && h.nameHelp("duck", { member: true })) ||
     (quoted ? h.tokenLines(body, offset, site) : h.valueLines(body, site));
-  if (site.section) lines.push("arrange() section");
+  if (site.section) lines.push("arrange()段落");
   if (!lines.length && !body.trim()) return;
   const dom = panel(view, pos, lines);
   if (widget) dom.append(widget.dom);

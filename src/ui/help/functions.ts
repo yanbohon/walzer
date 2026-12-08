@@ -29,330 +29,330 @@ export interface FunctionHelp {
 
 const SECTIONS: [string, Form, string][] = [
   [
-    "Building patterns",
+    "构建模式",
     "global",
     `
-seq fastcat sequence | (a, b, …) | Plays the items one after another inside one cycle, like "a b c".
-cat slowcat | (a, b, …) | Plays one item per cycle, in turn, like "<a b c>".
-stack polyrhythm pr | (a, b, …) | Plays the items at the same time, like "a, b".
-timecat timeCat | ([weight, a], [weight, b], …) | Splits one cycle between the items by weight: timecat([3, a], [1, b]) gives a three quarters.
-stepcat s_cat | (a, b, …) | Like timecat, with each pattern weighted by its number of steps.
-arrange | ([cycles, a], [cycles, b], …) | Plays each section for its number of cycles, then starts the arrangement again.
-polymeter pm | (a, b, …) | Lines up the steps of patterns with different lengths, one step each at a common rate.
-polymeterSteps | (steps, [a, b, …]) | Plays each list of steps at that many steps per cycle.
-pure | (value) | One event per cycle holding the value.
-silence | | No events at all; a track that plays nothing.
-run | (n) | The numbers 0 to n−1 inside one cycle.
-binary | (n) | The bits of n as steps of 1 and 0, most significant first.
-binaryN | (n, bits) | The lowest bits of n (16 by default) as steps of 1 and 0.
-steady | (value) | A continuous pattern that always holds the value.
-signal | (t => value) | A continuous pattern computed from the time in cycles.
-seqPLoop | ([from, to, pattern], …) | Plays each pattern between the cycles given, then repeats after the last end.
-sequenceP | ([a, b, …]) | Events holding the list of the values of all patterns at that moment.
-stackLeft | (a, b, …) | Stacks patterns of different step counts, lined up at their start.
-stackRight | (a, b, …) | Stacks patterns of different step counts, lined up at their end.
-stackCentre | (a, b, …) | Stacks patterns of different step counts, centered on each other.
-mini m | ("a b c") | Reads a mini-notation string as a pattern; double-quoted strings already are.
+seq fastcat sequence | (a, b, …) | 在一个周期内依次播放各项，如 "a b c"。
+cat slowcat | (a, b, …) | 每个周期播放一项，轮流进行，如 "<a b c>"。
+stack polyrhythm pr | (a, b, …) | 同时播放各项，如 "a, b"。
+timecat timeCat | ([weight, a], [weight, b], …) | 按权重把一个周期分给各项：timecat([3, a], [1, b]) 让 a 占四分之三。
+stepcat s_cat | (a, b, …) | 同 timecat，但每个模式按其步数加权。
+arrange | ([cycles, a], [cycles, b], …) | 每段播放其指定的周期数，然后从头重新开始编排。
+polymeter pm | (a, b, …) | 对齐长度不同的模式的步，以共同的速率每次走一步。
+polymeterSteps | (steps, [a, b, …]) | 以每周期 steps 步的速率播放每组步。
+pure | (value) | 每个周期一个事件，承载该值。
+silence | | 完全没有事件；一条什么也不播放的音轨。
+run | (n) | 在一个周期内依次给出数字 0 到 n−1。
+binary | (n) | 把 n 的各个二进制位作为 1 和 0 的步，高位在前。
+binaryN | (n, bits) | 把 n 的低 bits 位（默认 16 位）作为 1 和 0 的步。
+steady | (value) | 始终保持该值的连续模式。
+signal | (t => value) | 根据以周期为单位的时间计算出的连续模式。
+seqPLoop | ([from, to, pattern], …) | 在给定的周期区间内播放各模式，到最后一个结束点后重复。
+sequenceP | ([a, b, …]) | 事件的值是所有模式在该时刻的值组成的列表。
+stackLeft | (a, b, …) | 叠放步数不同的模式，按开头对齐。
+stackRight | (a, b, …) | 叠放步数不同的模式，按结尾对齐。
+stackCentre | (a, b, …) | 叠放步数不同的模式，彼此居中对齐。
+mini m | ("a b c") | 把迷你记法字符串读作模式；双引号字符串本身就已经是模式。
 `,
   ],
   [
-    "Signals",
+    "信号",
     "value",
     `
-sine | | A sine wave from 0 to 1 and back over each cycle; .range(lo, hi) scales it.
-cosine | | sine a quarter cycle earlier: starts at its top.
-saw | | Rises from 0 to 1 over each cycle.
-isaw | | Falls from 1 to 0 over each cycle.
-tri | | Rises from 0 to 1 and falls back over each cycle.
-itri | | Falls from 1 to 0 and rises back over each cycle.
-square | | 0 for the first half of each cycle, 1 for the second.
-sine2 | | sine from −1 to 1.
-cosine2 | | cosine from −1 to 1.
-saw2 | | saw from −1 to 1.
-isaw2 | | isaw from 1 to −1.
-tri2 | | tri from −1 to 1.
-itri2 | | itri from 1 to −1.
-square2 | | square from −1 to 1.
-rand | | A random number from 0 to 1 at every moment (seeded: the same song plays the same).
-rand2 | | A random number from −1 to 1 at every moment.
-brand | | Random true or false, as often each.
-perlin | | Smooth random movement from 0 to 1, a new target every cycle.
-berlin | | Random ramps: rises within each cycle to a new random height.
-time | | The current time in cycles, as a number.
-mouseX mousex | | Always 0: Walzer has no pointer input.
-mouseY mousey | | Always 0: Walzer has no pointer input.
+sine | | 每个周期从 0 升到 1 再回落的正弦波；用 .range(lo, hi) 缩放。
+cosine | | 提前四分之一周期的 sine：从最高点开始。
+saw | | 每个周期从 0 上升到 1。
+isaw | | 每个周期从 1 下降到 0。
+tri | | 每个周期从 0 升到 1 再降回。
+itri | | 每个周期从 1 降到 0 再升回。
+square | | 每个周期前半为 0，后半为 1。
+sine2 | | 范围为 −1 到 1 的 sine。
+cosine2 | | 范围为 −1 到 1 的 cosine。
+saw2 | | 范围为 −1 到 1 的 saw。
+isaw2 | | 范围为 1 到 −1 的 isaw。
+tri2 | | 范围为 −1 到 1 的 tri。
+itri2 | | 范围为 1 到 −1 的 itri。
+square2 | | 范围为 −1 到 1 的 square。
+rand | | 每一时刻取 0 到 1 的随机数（有种子：同一首歌曲每次播放都相同）。
+rand2 | | 每一时刻取 −1 到 1 的随机数。
+brand | | 随机的 true 或 false，两者机会均等。
+perlin | | 0 到 1 之间的平滑随机变化，每个周期一个新目标值。
+berlin | | 随机斜坡：每个周期内上升到一个新的随机高度。
+time | | 当前时间（以周期计），为数字。
+mouseX mousex | | 始终为 0：Walzer 没有指针输入。
+mouseY mousey | | 始终为 0：Walzer 没有指针输入。
 `,
   ],
   [
-    "Signals",
+    "信号",
     "global",
     `
-irand | (n) | A random whole number from 0 to n−1 at every moment.
-brandBy | (probability) | Random true with this probability, else false.
-perlinWith | (pattern) | perlin noise moving along the pattern's values instead of time.
-berlinWith | (pattern) | berlin noise moving along the pattern's values instead of time.
+irand | (n) | 每一时刻取 0 到 n−1 的随机整数。
+brandBy | (probability) | 以该概率随机为 true，否则为 false。
+perlinWith | (pattern) | 沿模式的值而非时间变化的 perlin 噪声。
+berlinWith | (pattern) | 沿模式的值而非时间变化的 berlin 噪声。
 `,
   ],
   [
-    "Time",
+    "时间",
     "both",
     `
-fast density | (factor) | Plays faster: factor cycles of the pattern in one; a pattern factor changes the speed over time.
-slow sparsity | (factor) | Plays slower: one cycle of the pattern takes factor cycles.
-hurry | (factor) | fast(factor), and samples play faster (higher) by the same factor.
-early | (cycles) | Shifts the pattern earlier by this many cycles.
-late | (cycles) | Shifts the pattern later by this many cycles.
-ply | (n) | Repeats every event n times inside its own length.
-rev | () | Reverses each cycle.
-palindrome | () | Plays forwards, then backwards, every other cycle.
-iter | (n) | Starts each cycle one n-th further into the pattern, wrapping round.
-iterBack iterback | (n) | iter in the other direction.
-swingBy | (amount, n) | Splits each cycle into n slices and delays the second half of each by amount of a half slice.
-swing | (n) | swingBy(1/3, n): a triplet swing on n slices per cycle.
-inside | (n, fn) | Applies fn at a time scale n times smaller, inside each n-th of a cycle.
-outside | (n, fn) | Applies fn at a time scale n times larger, across n cycles.
-compress | (from, to) | Squeezes each cycle into the part from–to of the cycle; silence elsewhere.
-zoom zoomArc zoomarc | (from, to) | Plays only the part from–to of each cycle, stretched to fill the cycle.
-focus | (from, to) | Like zoom, but the pattern keeps running across cycles instead of restarting.
-linger | (fraction) | Repeats the first fraction of each cycle to fill the cycle; negative takes it from the end.
-fastGap fastgap | (factor) | Squeezes each cycle into its first 1/factor and leaves the rest silent.
-segment seg | (n) | Samples the pattern n times per cycle; turns a signal into n events.
-ribbon rib | (offset, cycles) | Loops that many cycles of the pattern, starting at cycle offset.
-repeatCycles | (n) | Plays every cycle n times before moving on.
-brak | () | Every other cycle squashed into its second half, shifted a quarter: a breakbeat lurch.
-press | () | Every event starts half way through its slot, keeping its end.
-pressBy | (fraction) | Every event starts this fraction of its length later, keeping its end.
-cpm | (cyclesPerMinute) | Plays this pattern as if the tempo were so many cycles per minute.
-playWithin | (from, to) | Plays the pattern only within from–to of every cycle.
+fast density | (factor) | 加快播放：在一个周期内播放 factor 个周期的模式；factor 为模式时速度随时间变化。
+slow sparsity | (factor) | 放慢播放：模式的一个周期占用 factor 个周期。
+hurry | (factor) | 等同 fast(factor)，同时采样也按同一倍数加快播放（音调升高）。
+early | (cycles) | 把模式提前这么多个周期。
+late | (cycles) | 把模式推后这么多个周期。
+ply | (n) | 把每个事件在其自身时长内重复 n 次。
+rev | () | 反转每个周期。
+palindrome | () | 隔一个周期交替正向和反向播放。
+iter | (n) | 每个周期的起点在模式中再往后移 n 分之一，循环绕回。
+iterBack iterback | (n) | 反方向的 iter。
+swingBy | (amount, n) | 把每个周期分成 n 片，并把每片的后半延迟 amount 个半片。
+swing | (n) | 即 swingBy(1/3, n)：每周期 n 片的三连音摇摆。
+inside | (n, fn) | 在缩小 n 倍的时间尺度上应用 fn，作用于每个周期的每 n 分之一内。
+outside | (n, fn) | 在放大 n 倍的时间尺度上应用 fn，跨越 n 个周期。
+compress | (from, to) | 把每个周期压缩到周期中 from–to 的部分；其余部分静音。
+zoom zoomArc zoomarc | (from, to) | 只播放每个周期中 from–to 的部分，拉伸填满整个周期。
+focus | (from, to) | 同 zoom，但模式跨周期继续运行，而不是每次重新开始。
+linger | (fraction) | 重复每个周期开头的 fraction 部分以填满周期；负值则取自结尾。
+fastGap fastgap | (factor) | 把每个周期压缩到前 1/factor，其余部分静音。
+segment seg | (n) | 每个周期对模式取值 n 次；把信号变成 n 个事件。
+ribbon rib | (offset, cycles) | 从第 offset 个周期开始，循环播放模式的 cycles 个周期。
+repeatCycles | (n) | 每个周期播放 n 遍后再继续。
+brak | () | 每隔一个周期压缩到其后半并偏移四分之一：碎拍式的踉跄感。
+press | () | 每个事件从其时隙的一半处开始，结束点不变。
+pressBy | (fraction) | 每个事件推迟其时长的 fraction 再开始，结束点不变。
+cpm | (cyclesPerMinute) | 按每分钟这么多个周期的速度播放这个模式。
+playWithin | (from, to) | 只在每个周期的 from–to 内播放模式。
 `,
   ],
   [
-    "Structure",
+    "结构",
     "both",
     `
-struct | ("x ~ x x") | Takes the rhythm from the pattern given; every true step plays what this pattern holds at that moment.
-mask | ("1 0 1 1") | Keeps only the events that fall on true steps of the mask; the rhythm stays this pattern's.
-euclid | (pulses, steps) | A Euclidean rhythm: pulses spread as evenly as possible over steps.
-euclidRot euclidrot | (pulses, steps, rotation) | euclid, rotated by some steps; the same as "x(3,8,2)".
-euclidLegato | (pulses, steps) | euclid with every hit held until the next one.
-euclidLegatoRot | (pulses, steps, rotation) | euclidLegato, rotated by some steps.
-euclidish eish | (pulses, steps, groove) | Morphs from a Euclidean rhythm (groove 0) to evenly spaced hits (groove 1).
-bjorklund | (pulses, steps) | The Euclidean distribution itself, as a list of true and false.
-beat | ("0,7,10", steps) | Hits on the listed step positions out of steps per cycle.
-invert inv | () | Turns true into false and false into true.
-keepif | (bools) | Keeps the events where the boolean pattern is true at their start.
-filter | (hap => test) | Keeps the events that pass the test.
-filterWhen | (time => test) | Keeps the events whose start time passes the test.
-filterValues | (value => test) | Keeps the events whose value passes the test.
+struct | ("x ~ x x") | 采用给定模式的节奏；每个 true 步播放本模式在该时刻的值。
+mask | ("1 0 1 1") | 只保留落在遮罩 true 步上的事件；节奏仍是本模式的。
+euclid | (pulses, steps) | 欧几里得节奏：把 pulses 个脉冲尽可能均匀地分布在 steps 步上。
+euclidRot euclidrot | (pulses, steps, rotation) | 旋转若干步的 euclid；等同于 "x(3,8,2)"。
+euclidLegato | (pulses, steps) | 每次击打都延续到下一次的 euclid。
+euclidLegatoRot | (pulses, steps, rotation) | 旋转若干步的 euclidLegato。
+euclidish eish | (pulses, steps, groove) | 从欧几里得节奏（groove 0）渐变到等距击打（groove 1）。
+bjorklund | (pulses, steps) | 欧几里得分布本身，为 true 和 false 的列表。
+beat | ("0,7,10", steps) | 在每周期 steps 步中所列的步位置上击打。
+invert inv | () | 把 true 变成 false，false 变成 true。
+keepif | (bools) | 保留起点处布尔模式为 true 的事件。
+filter | (hap => test) | 保留通过测试的事件。
+filterWhen | (time => test) | 保留起始时间通过测试的事件。
+filterValues | (value => test) | 保留值通过测试的事件。
 `,
   ],
   [
-    "Conditions",
+    "条件",
     "both",
     `
-firstOf every | (n, fn) | Applies fn on the first of every n cycles.
-lastOf | (n, fn) | Applies fn on the last of every n cycles.
-when | ("0 1", fn) | Applies fn where the boolean pattern is true.
-whenCycle | (cycle => test, fn) | Applies fn on the cycles whose number passes the test.
-within | (from, to, fn) | Applies fn to the part from–to of each cycle.
-chunk slowChunk slowchunk | (n, fn) | Applies fn to one n-th of the cycle, moving one part later each cycle.
-chunkBack chunkback | (n, fn) | chunk, moving one part earlier each cycle.
-fastChunk fastchunk | (n, fn) | chunk, with the pattern itself running on instead of repeating.
-chunkInto chunkinto | (n, fn) | Like fastChunk: fn moves through the n parts as the pattern plays on.
-chunkBackInto chunkbackinto | (n, fn) | chunkInto backwards, starting from the last part.
-sometimesBy | (probability, fn) | Applies fn to each event with this probability (seeded).
-sometimes | (fn) | Applies fn to about half of the events.
-often | (fn) | Applies fn to about three quarters of the events.
-rarely | (fn) | Applies fn to about a quarter of the events.
-almostAlways | (fn) | Applies fn to about nine in ten events.
-almostNever | (fn) | Applies fn to about one in ten events.
-always | (fn) | Always applies fn.
-never | (fn) | Never applies fn: the pattern plays as it is.
-someCyclesBy | (probability, fn) | Applies fn to whole cycles, each with this probability.
-someCycles | (fn) | Applies fn to about half of the cycles.
-degradeBy | (probability) | Drops each event with this probability (seeded).
-degrade | () | Drops about half of the events.
-undegradeBy | (probability) | Keeps only the events degradeBy would drop at 1 − probability.
-undegrade | () | Keeps the half of the events that degrade drops.
+firstOf every | (n, fn) | 每 n 个周期中的第一个周期应用 fn。
+lastOf | (n, fn) | 每 n 个周期中的最后一个周期应用 fn。
+when | ("0 1", fn) | 在布尔模式为 true 处应用 fn。
+whenCycle | (cycle => test, fn) | 对编号通过测试的周期应用 fn。
+within | (from, to, fn) | 对每个周期中 from–to 的部分应用 fn。
+chunk slowChunk slowchunk | (n, fn) | 对周期的 n 分之一应用 fn，每个周期往后移一份。
+chunkBack chunkback | (n, fn) | 同 chunk，但每个周期往前移一份。
+fastChunk fastchunk | (n, fn) | 同 chunk，但模式本身继续往下播放，而不是重复。
+chunkInto chunkinto | (n, fn) | 类似 fastChunk：随着模式继续播放，fn 依次经过 n 个部分。
+chunkBackInto chunkbackinto | (n, fn) | 反向的 chunkInto，从最后一部分开始。
+sometimesBy | (probability, fn) | 以该概率对每个事件应用 fn（有种子）。
+sometimes | (fn) | 对约一半的事件应用 fn。
+often | (fn) | 对约四分之三的事件应用 fn。
+rarely | (fn) | 对约四分之一的事件应用 fn。
+almostAlways | (fn) | 对约十分之九的事件应用 fn。
+almostNever | (fn) | 对约十分之一的事件应用 fn。
+always | (fn) | 总是应用 fn。
+never | (fn) | 从不应用 fn：模式按原样播放。
+someCyclesBy | (probability, fn) | 以该概率对整个周期应用 fn。
+someCycles | (fn) | 对约一半的周期应用 fn。
+degradeBy | (probability) | 以该概率丢弃每个事件（有种子）。
+degrade | () | 丢弃约一半的事件。
+undegradeBy | (probability) | 只保留 degradeBy 在 1 − probability 时会丢弃的事件。
+undegrade | () | 保留 degrade 丢弃的那一半事件。
 `,
   ],
   [
-    "Randomness",
+    "随机",
     "global",
     `
-choose chooseOut | (a, b, …) | A random one of the values at every moment; give it a rhythm with segment or struct.
-chooseWith chooseInWith | (selector, [a, b, …]) | Picks from the values with a 0–1 pattern instead of chance.
-chooseIn | (a, b, …) | Like choose, but a chosen pattern keeps its own rhythm.
-wchoose | ([value, weight], …) | choose, with some values more likely than others.
-chooseCycles randcat | (a, b, …) | One of the patterns, chosen at random for each cycle.
-wchooseCycles wrandcat | ([pattern, weight], …) | chooseCycles with weights.
-randrun | (n) | The numbers 0 to n−1 in a random order, a new order every cycle.
-permutation | (n) | A random order of 0 to n−1 for a cycle.
+choose chooseOut | (a, b, …) | 每一时刻随机取其中一个值；用 segment 或 struct 赋予节奏。
+chooseWith chooseInWith | (selector, [a, b, …]) | 用 0–1 的模式而非随机来从这些值中挑选。
+chooseIn | (a, b, …) | 同 choose，但选中的模式保留自身节奏。
+wchoose | ([value, weight], …) | 带权重的 choose，部分值出现的可能更大。
+chooseCycles randcat | (a, b, …) | 每个周期随机选出其中一个模式。
+wchooseCycles wrandcat | ([pattern, weight], …) | 带权重的 chooseCycles。
+randrun | (n) | 以随机顺序给出数字 0 到 n−1，每个周期换一种顺序。
+permutation | (n) | 一个周期内 0 到 n−1 的随机排列。
 `,
   ],
   [
-    "Randomness",
+    "随机",
     "both",
     `
-shuffle | (n) | Plays the n parts of each cycle in a random order, each once.
-scramble | (n) | Fills each of the n parts of the cycle with a random part, repeats allowed.
+shuffle | (n) | 以随机顺序播放每个周期的 n 个部分，每部分一次。
+scramble | (n) | 用随机部分填充周期的 n 个部分，允许重复。
 `,
   ],
   [
-    "Layering",
+    "叠加",
     "both",
     `
-superimpose | (fn, …) | Plays the pattern and a changed copy for each function.
-layer | (fn, …) | Plays only the changed copies, one for each function.
-off | (time, fn) | Adds a copy shifted later by time (in cycles) and changed by fn.
-echo | (count, time, feedback) | count copies, each time later and quieter by feedback.
-stut | (count, feedback, time) | echo with the last two arguments swapped (older form).
-echoWith echowith stutWith stutwith | (count, time, (p, i) => …) | count copies, each time later, each changed by the function with its index.
-jux | (fn) | Plays the pattern on the left and a changed copy on the right.
-juxBy juxby | (width, fn) | jux with a narrower stereo width (0–1).
-apply | (fn) | Applies the function to the pattern: x.apply(fn) is fn(x).
-id | () | Returns the pattern unchanged.
+superimpose | (fn, …) | 播放模式本身，并为每个函数播放一份修改后的副本。
+layer | (fn, …) | 只播放修改后的副本，每个函数一份。
+off | (time, fn) | 添加一份推后 time（以周期计）并经 fn 修改的副本。
+echo | (count, time, feedback) | count 个副本，每个推后 time 并按 feedback 减弱音量。
+stut | (count, feedback, time) | 最后两个参数互换的 echo（旧写法）。
+echoWith echowith stutWith stutwith | (count, time, (p, i) => …) | count 个副本，每个推后 time，并各自经函数按其序号修改。
+jux | (fn) | 左声道播放模式，右声道播放修改后的副本。
+juxBy juxby | (width, fn) | 立体声宽度更窄（0–1）的 jux。
+apply | (fn) | 对模式应用该函数：x.apply(fn) 即 fn(x)。
+id | () | 原样返回模式。
 `,
   ],
   [
-    "Arithmetic",
+    "运算",
     "both",
     `
-add | (amount) | Adds to every value; works on note names ("c3".add(7)) and on one control (add(note(12))).
-sub | (amount) | Subtracts from every value.
-mul | (factor) | Multiplies every value.
-div | (divisor) | Divides every value.
-mod | (n) | The remainder after dividing by n, never negative.
-pow | (exponent) | Raises every value to the power.
-band | (n) | Bitwise and.
-bor | (n) | Bitwise or.
-bxor | (n) | Bitwise exclusive or.
-blshift | (n) | Shifts the bits left.
-brshift | (n) | Shifts the bits right.
-lt | (n) | True where the value is less than n.
-gt | (n) | True where the value is greater than n.
-lte | (n) | True where the value is at most n.
-gte | (n) | True where the value is at least n.
-eq | (n) | True where the value equals n.
-ne | (n) | True where the value differs from n.
-eqt | (n) | True where both values are true or both false.
-net | (n) | True where one value is true and the other false.
-and | (other) | The first value if it is false, else the second.
-or | (other) | The first value if it is true, else the second.
-set | (values) | Replaces the values; with controls, the new ones win.
-keep | (values) | Keeps the values; controls only the other side has are added.
-func | (fns) | Applies function values from the other pattern.
-range | (low, high) | Maps 0–1 to low–high; for signals such as sine.
-rangex | (low, high) | Maps 0–1 to low–high exponentially; good for frequencies.
-range2 | (low, high) | Maps −1–1 to low–high.
-toBipolar | () | Maps 0–1 to −1–1.
-fromBipolar | () | Maps −1–1 to 0–1.
-floor | () | Rounds every value down.
-ceil | () | Rounds every value up.
-round | () | Rounds every value to the nearest whole number.
+add | (amount) | 加到每个值上；可用于音符名（"c3".add(7)）和单个控制参数（add(note(12))）。
+sub | (amount) | 从每个值中减去。
+mul | (factor) | 每个值乘以该倍数。
+div | (divisor) | 每个值除以该除数。
+mod | (n) | 除以 n 的余数，永不为负。
+pow | (exponent) | 每个值取该次幂。
+band | (n) | 按位与运算。
+bor | (n) | 按位或运算。
+bxor | (n) | 按位异或运算。
+blshift | (n) | 二进制位左移。
+brshift | (n) | 二进制位右移。
+lt | (n) | 值小于 n 处为 true。
+gt | (n) | 值大于 n 处为 true。
+lte | (n) | 值不超过 n 处为 true。
+gte | (n) | 值不小于 n 处为 true。
+eq | (n) | 值等于 n 处为 true。
+ne | (n) | 值不等于 n 处为 true。
+eqt | (n) | 两个值同为 true 或同为 false 处为 true。
+net | (n) | 一个值为 true、另一个为 false 处为 true。
+and | (other) | 若第一个值为 false 则取它，否则取第二个。
+or | (other) | 若第一个值为 true 则取它，否则取第二个。
+set | (values) | 替换值；对于控制参数，以新值为准。
+keep | (values) | 保留值；只添加对方独有的控制参数。
+func | (fns) | 应用另一个模式中的函数值。
+range | (low, high) | 把 0–1 映射到 low–high；用于 sine 等信号。
+rangex | (low, high) | 把 0–1 按指数映射到 low–high；适合频率。
+range2 | (low, high) | 把 −1–1 映射到 low–high。
+toBipolar | () | 把 0–1 映射到 −1–1。
+fromBipolar | () | 把 −1–1 映射到 0–1。
+floor | () | 每个值向下取整。
+ceil | () | 每个值向上取整。
+round | () | 每个值四舍五入到最接近的整数。
 `,
   ],
   [
-    "Arithmetic",
+    "运算",
     "method",
     `
-in | (values) | After an operator (.add.in(…)): the rhythm comes from the left, as it does by default.
-out | (values) | After an operator (.add.out(…)): the rhythm comes from the right-hand pattern.
-mix | (values) | After an operator (.add.mix(…)): events where both sides overlap.
-squeezeout | (values) | After an operator: each right-hand event holds a whole cycle of the left.
-poly | (values) | After an operator: the right-hand pattern steps at the left's step rate.
+in | (values) | 用于运算符之后（.add.in(…)）：节奏来自左侧，与默认相同。
+out | (values) | 用于运算符之后（.add.out(…)）：节奏来自右侧模式。
+mix | (values) | 用于运算符之后（.add.mix(…)）：取两侧重叠处的事件。
+squeezeout | (values) | 用于运算符之后：右侧每个事件容纳左侧的一整个周期。
+poly | (values) | 用于运算符之后：右侧模式按左侧的步速前进。
 `,
   ],
   [
-    "Harmony",
+    "和声",
     "both",
     `
-scale | ("C4:minor") | Turns numbers into notes of the scale: 0 is the root, 7 an octave up in a seven-note scale.
-scaleTranspose scaleTrans strans | (steps) | Moves notes along their scale by steps.
-transpose trans | (semitones) | Moves notes by semitones, or by an interval name such as "3m".
-voicing | () | Turns chord symbols into notes, voiced close together under the anchor (c5 by default).
-rootNotes | (octave) | Plays each chord's root (or the note after a slash) in that octave.
-arp | ("0 2 1") | Steps through the notes of each chord by index.
-arpWith | (haps => hap) | Picks from the notes of each chord with a function.
+scale | ("C4:minor") | 把数字变成音阶中的音符：0 为主音，在七声音阶中 7 高一个八度。
+scaleTranspose scaleTrans strans | (steps) | 沿音阶把音符移动 steps 级。
+transpose trans | (semitones) | 按半音移动音符，或按音程名移动，如 "3m"。
+voicing | () | 把和弦符号变成音符，紧凑排列在锚音（默认 c5）之下。
+rootNotes | (octave) | 在该八度播放每个和弦的根音（或斜线后的音）。
+arp | ("0 2 1") | 按序号逐个播放每个和弦中的音符。
+arpWith | (haps => hap) | 用函数从每个和弦的音符中挑选。
 `,
   ],
   [
-    "Harmony",
+    "和声",
     "global",
     `
-midiToFreq | (midi) | The frequency in hertz of a MIDI note: 69 is 440 Hz.
-noteToMidi | ("c4") | The MIDI number of a note name: c4 is 60.
+midiToFreq | (midi) | MIDI 音符的频率（Hz）：69 为 440 Hz。
+noteToMidi | ("c4") | 音符名对应的 MIDI 编号：c4 为 60。
 `,
   ],
   [
-    "Sampling",
+    "采样",
     "both",
     `
-chop | (n) | Cuts every sample into n pieces played one after another.
-striate | (n) | Plays the cycle n times; each time a later piece of every sample.
-slice | (n, "0 3 2") | Cuts each sample into n slices and plays the slices given, in their rhythm.
-splice | (n, "0 3 2") | slice, with each slice sped up or slowed to fill its step.
-loopAt loopat | (cycles) | Stretches the sample (and slows the pattern) so it lasts that many cycles.
-loopAtCps loopatcps | (cycles, cps) | loopAt for a given tempo in cycles per second.
-fit | () | Speeds each sample up or down so it fills its event.
-bite | (n, "0 2 1") | Cuts each cycle into n parts and plays them in the order given.
-scrub | ("0 .25 .5") | Plays each sample from the given position, like moving a tape by hand.
+chop | (n) | 把每个采样切成 n 段，依次播放。
+striate | (n) | 把周期播放 n 遍；每遍播放每个采样中更靠后的一段。
+slice | (n, "0 3 2") | 把每个采样切成 n 片，按给定节奏播放给定的切片。
+splice | (n, "0 3 2") | 同 slice，但每片加速或减速以填满其步。
+loopAt loopat | (cycles) | 拉伸采样（并放慢模式），使其持续这么多个周期。
+loopAtCps loopatcps | (cycles, cps) | 指定速度（每秒周期数）下的 loopAt。
+fit | () | 加速或减速每个采样，使其填满所在事件。
+bite | (n, "0 2 1") | 把每个周期切成 n 部分，按给定顺序播放。
+scrub | ("0 .25 .5") | 从给定位置播放每个采样，就像用手拨动磁带。
 `,
   ],
   [
-    "Choosing patterns",
+    "选择模式",
     "both",
     `
-pick | ([a, b, …]) | For each index (or name) event, plays the chosen pattern inside it.
-pickmod | ([a, b, …]) | pick, with indices wrapping round the list.
-pickOut | ([a, b, …]) | pick, keeping the chosen pattern's own events whole.
-pickmodOut | ([a, b, …]) | pickOut with wrapping indices.
-pickRestart | ([a, b, …]) | pick; the chosen pattern starts from its beginning at every index.
-pickmodRestart | ([a, b, …]) | pickRestart with wrapping indices.
-pickReset | ([a, b, …]) | pick; the chosen pattern restarts its current cycle at every index.
-pickmodReset | ([a, b, …]) | pickReset with wrapping indices.
-inhabit pickSqueeze | ([a, b, …]) | Squeezes a whole cycle of the chosen pattern into each index event.
-inhabitmod pickmodSqueeze | ([a, b, …]) | inhabit with wrapping indices.
-squeeze | ([a, b, …]) | Like inhabit: each index event holds a full cycle of its pattern.
-pickF | ("0 1", [fn, fn]) | For each index event, applies the chosen function to the pattern.
-pickmodF | ("0 1", [fn, fn]) | pickF with wrapping indices.
-xfade | (a, amount, b) | Crossfades between two patterns by amount (0–1).
-reset | ("x ~ x@2") | Starts the current cycle of the pattern again at every true step of the trigger.
-restart | ("x ~ x@2") | Starts the pattern again from cycle 0 at every true step of the trigger.
+pick | ([a, b, …]) | 对每个序号（或名称）事件，在其中播放选中的模式。
+pickmod | ([a, b, …]) | 序号在列表中循环绕回的 pick。
+pickOut | ([a, b, …]) | 保持所选模式自身事件完整的 pick。
+pickmodOut | ([a, b, …]) | 序号循环绕回的 pickOut。
+pickRestart | ([a, b, …]) | 同 pick，但每个序号处所选模式都从头开始。
+pickmodRestart | ([a, b, …]) | 序号循环绕回的 pickRestart。
+pickReset | ([a, b, …]) | 同 pick，但每个序号处所选模式重新开始其当前周期。
+pickmodReset | ([a, b, …]) | 序号循环绕回的 pickReset。
+inhabit pickSqueeze | ([a, b, …]) | 把所选模式的一整个周期压缩进每个序号事件。
+inhabitmod pickmodSqueeze | ([a, b, …]) | 序号循环绕回的 inhabit。
+squeeze | ([a, b, …]) | 类似 inhabit：每个序号事件容纳其模式的完整一个周期。
+pickF | ("0 1", [fn, fn]) | 对每个序号事件，对模式应用所选的函数。
+pickmodF | ("0 1", [fn, fn]) | 序号循环绕回的 pickF。
+xfade | (a, amount, b) | 按 amount（0–1）在两个模式间交叉淡化。
+reset | ("x ~ x@2") | 在触发模式的每个 true 步处，重新开始模式的当前周期。
+restart | ("x ~ x@2") | 在触发模式的每个 true 步处，从第 0 个周期重新开始模式。
 `,
   ],
   [
-    "Song",
+    "歌曲",
     "global",
     `
-song | ({ title, bpm, bars, seed, loop, master }, { kick, 0.5: { lead } }) | Walzer: song settings, and optionally named tracks grouped by intensity.
-setcps setCps | (cyclesPerSecond) | Sets the tempo in cycles (bars) per second; 0.5 is 120 bpm.
-setcpm setCpm | (cyclesPerMinute) | Sets the tempo in cycles (bars) per minute: setcpm(120 / 4) is 120 bpm.
-samples | ("github:user/repo", { overwrite }) | Loads a sample pack: a GitHub repository, a sample map URL or a { name: url } map. Its sounds replace Walzer's own of the same names; with { overwrite: false } they only add names Walzer lacks, the default for Dirt-Samples and the drum machines pack.
-soundAlias | (sound, alias) | Gives a sound a second name.
-aliasBank | (bank, alias) | Gives a drum machine bank a second name.
-all | (p => p.room(0.3)) | Applies the function to every track.
-each | (p => p.gain(0.5)) | Applies the function to each track before the ones of all().
-hush | () | Silences everything written before it.
-register | ("name", (args, p) => p) | Adds your own function, usable as a method and as a global.
-setMaxPolyphony | (voices) | Caps how many notes may sound at once.
-setGainCurve | (gain => gain) | A function applied to every event's gain.
+song | ({ title, bpm, bars, seed, loop, master }, { kick, 0.5: { lead } }) | Walzer：歌曲设置，以及可选的、按强度分组的具名音轨。
+setcps setCps | (cyclesPerSecond) | 以每秒周期（小节）数设置速度；0.5 即 120 bpm。
+setcpm setCpm | (cyclesPerMinute) | 以每分钟周期（小节）数设置速度：setcpm(120 / 4) 即 120 bpm。
+samples | ("github:user/repo", { overwrite }) | 加载采样包：GitHub 仓库、采样映射 URL 或 { name: url } 映射。其音色会替换 Walzer 自带的同名音色；使用 { overwrite: false } 时只添加 Walzer 没有的名称，这是 Dirt-Samples 和鼓机包的默认行为。
+soundAlias | (sound, alias) | 给音色起第二个名字。
+aliasBank | (bank, alias) | 给鼓机音色库起第二个名字。
+all | (p => p.room(0.3)) | 对每条音轨应用该函数。
+each | (p => p.gain(0.5)) | 在 all() 的函数之前，对每条音轨应用该函数。
+hush | () | 静音其之前写下的所有内容。
+register | ("name", (args, p) => p) | 添加自定义函数，可作为方法和全局函数使用。
+setMaxPolyphony | (voices) | 限制同时发声的音符数量上限。
+setGainCurve | (gain => gain) | 应用于每个事件增益的函数。
 `,
   ],
   [
-    "Tracks",
+    "音轨",
     "method",
     `
-p q | ("name") | Makes the pattern a track with this name, like name: pattern.
-play | () | Makes the pattern an unnamed track, like $: pattern.
-during | ("0-8 16-24") | Walzer: plays the track only in these bars of the loop (from 0, end bar excluded); the timeline edits it.
-intensity | (level) | Walzer: the track joins once a game or app raises the intensity to this level (0–1).
-duck | (amount, release) | Walzer: dips the track under the kick drums by amount, recovering over release seconds.
-reverb | (send, { size, lowpass }) | Walzer: reverb send with room size (seconds) and a low-pass on the tail.
-gate | (factor) | Walzer: note length relative to its step, the same as clip.
-hush | () | Silences this pattern.
-fmap withValue | (value => …) | Changes every value with a function.
-log logValues | () | Debug printing; ignored here.
+p q | ("name") | 把模式变成以此命名的音轨，如 name: pattern。
+play | () | 把模式变成未命名的音轨，如 $: pattern。
+during | ("0-8 16-24") | Walzer：只在循环中的这些小节播放该音轨（从 0 起，不含结束小节）；时间线会编辑它。
+intensity | (level) | Walzer：当游戏或应用把强度提升到该级别（0–1）时，该音轨加入。
+duck | (amount, release) | Walzer：在底鼓下按 amount 压低该音轨，并在 release 秒内恢复。
+reverb | (send, { size, lowpass }) | Walzer：混响发送，带房间大小（秒）和尾音低通滤波。
+gate | (factor) | Walzer：音符长度相对其步的比例，与 clip 相同。
+hush | () | 静音此模式。
+fmap withValue | (value => …) | 用函数改变每个值。
+log logValues | () | 调试输出；此处忽略。
 `,
   ],
 ];

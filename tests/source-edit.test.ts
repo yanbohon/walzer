@@ -51,7 +51,7 @@ test("gain edits replace the track's own literal or append an override", () => {
   const hats = apply(source, setTrackGain(source, "hats", 0.2));
   assert.match(hats, /hats: s\("hat\*8"\)\.gain\(0\.2\)/);
   assert.equal(gains(hats)[2], 0.2);
-  assert.throws(() => setTrackGain(source, "kick", 3), /between 0 and 2/);
+  assert.throws(() => setTrackGain(source, "kick", 3), /介于 0 和 2 之间/);
 });
 
 test("moving a clip rewrites only that track's bars, even with a shared constant", () => {
@@ -116,9 +116,9 @@ test("computed settings are refused; shared constants are overridden in song()",
 const a = s("kick").gain(level).during(\`\${1}-2\`);
 const b = s("hat");
 song({ bars: 4 }, { a, b, c: b, d: s("snare").postgain(0.4 * 2) });`;
-  assert.throws(() => trackWindows(code, "a"), /computed in code/);
-  assert.throws(() => setTrackGain(code, "d", 0.5), /postgain .* computed/);
-  assert.throws(() => setTrackGain(code, "missing", 0.5), /not written/);
+  assert.throws(() => trackWindows(code, "a"), /在代码中计算出来的/);
+  assert.throws(() => setTrackGain(code, "d", 0.5), /postgain 是在代码中计算/);
+  assert.throws(() => setTrackGain(code, "missing", 0.5), /无法在时间线上编辑/);
   const b = apply(code, setTrackGain(code, "b", 0.5));
   assert.match(b, /\{ a, b: b\.gain\(0\.5\), c: b,/);
   const c = apply(b, setTrackWindows(b, "c", [[1, 3]]));
@@ -198,14 +198,11 @@ song({ bars: 8 });`;
   assert.deepEqual(gains(rim), [0.9, 0.8, 0.8, 0.3]);
 
   // $: tracks are numbered as they run; muted labels make no track.
-  assert.throws(() => trackWindows(code, "$1"), /\$: track.*Give it a name/);
-  assert.throws(() => trackWindows(code, "_muted"), /not written/);
+  assert.throws(() => trackWindows(code, "$1"), /\$: 音轨.*起个名字/);
+  assert.throws(() => trackWindows(code, "_muted"), /无法在时间线上编辑/);
   assert.equal(trackEditable(code, "kick"), undefined);
-  assert.match(trackEditable(code, "$1")!, /numbered/);
-  assert.match(
-    trackEditable('s("bd sd")', "main")!,
-    /no named tracks.*main: …/,
-  );
+  assert.match(trackEditable(code, "$1")!, /按运行顺序编号/);
+  assert.match(trackEditable('s("bd sd")', "main")!, /没有命名的音轨.*main: …/);
   assert.deepEqual(
     [...trackRanges(code).keys()],
     ["kick", "hats", "$1", "rim"],
@@ -243,8 +240,8 @@ off: note("c2").gain("0 1")`;
   assert.match(bassEdit, /gain\(0\.5\)\.postgain\(1\)/);
   assert.equal(gains(bassEdit)[2], 0.5);
   // Without the current level, or from 0, a pattern cannot be scaled.
-  assert.throws(() => setTrackGain(code, "lead", 0.5), /starts at 0/);
-  assert.throws(() => setTrackGain(code, "off", 0.5, 0), /starts at 0/);
+  assert.throws(() => setTrackGain(code, "lead", 0.5), /从 0 开始的模式/);
+  assert.throws(() => setTrackGain(code, "off", 0.5, 0), /从 0 开始的模式/);
 });
 
 test("bars written as a template string of constants are read and rewritten", () => {
@@ -261,7 +258,7 @@ odd: note("c2").during(\`${"$"}{1 + 1}-4\`);`;
     [24, 40],
     [42, 43],
   ]);
-  assert.throws(() => trackWindows(source, "odd"), /computed in code/);
+  assert.throws(() => trackWindows(source, "odd"), /在代码中计算出来的/);
   const [change] = setTrackWindows(source, "right", [
     [9, 17],
     [24, 40],

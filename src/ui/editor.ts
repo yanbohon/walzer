@@ -460,7 +460,7 @@ async function dslCompletion(
   for (const [, label] of doc.matchAll(labeled))
     if (!names.has(label!) && label !== "$") {
       names.add(label!);
-      own.push({ label: label!, type: "variable", detail: "track" });
+      own.push({ label: label!, type: "variable", detail: "音轨" });
     }
   return {
     from,
@@ -652,7 +652,7 @@ export function createEditor(
     ]),
     EditorView.contentAttributes.of({
       id: "editor",
-      "aria-label": "Composition source code",
+      "aria-label": "作品源代码",
       spellcheck: "false",
       autocapitalize: "off",
       autocorrect: "off",

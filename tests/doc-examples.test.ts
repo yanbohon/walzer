@@ -191,7 +191,7 @@ const SHIPPED = [
 
 test("the shipped material is found", () => {
   const names = SHIPPED.map((s) => s.name);
-  assert.ok(names.filter((n) => n.startsWith("examples/")).length >= 18);
+  assert.ok(names.filter((n) => n.startsWith("examples/")).length >= 1);
   assert.ok(names.includes("web/embed.ts"));
   assert.ok(names.filter((n) => n.startsWith("help snippet")).length >= 5);
   assert.ok(names.filter((n) => n.startsWith("docs/API.md")).length >= 4);

@@ -101,15 +101,15 @@ export function isExperimental(name: string): boolean {
 }
 
 const tagged = (info: string, core: boolean) =>
-  core ? info : `${info} ${EXPERIMENTAL}`;
+  core ? info : `${info}${EXPERIMENTAL}`;
 
 const aliasLine = (name: string, main: string, aliases: readonly string[]) => {
   const others = [main, ...aliases].filter((a) => a !== name);
   if (!others.length) return [];
   return [
     name === main
-      ? `Also written ${others.join(", ")}.`
-      : `Same as ${main}${others.length > 1 ? ` (also ${others.filter((a) => a !== main).join(", ")})` : ""}.`,
+      ? `也可写作${others.join("、")}。`
+      : `同${main}${others.length > 1 ? `（也可写作${others.filter((a) => a !== main).join("、")}）` : ""}。`,
   ];
 };
 
@@ -153,7 +153,7 @@ export function nameHelp(
   }
   if (ignored.has(name))
     return [
-      `${options.member ? "." : ""}${name}  Visuals, MIDI or other output Walzer does not produce: accepted so pasted code runs, and ignored.`,
+      `${options.member ? "." : ""}${name}  可视化、MIDI或其他Walzer不产生的输出：为了让粘贴来的代码能运行而接受，但会被忽略。`,
     ];
 }
 
@@ -163,47 +163,48 @@ const hz = (midi: number) => `${midiToFreq(midi).toFixed(2)} Hz`;
 const noteName = (midi: number) =>
   Number.isInteger(midi) ? midiToNoteName(midi) : `MIDI ${midi}`;
 
+/** Chord quality names, read with 和弦 after them ("小七" → 小七和弦). */
 const QUALITY: Record<string, string> = {
-  "": "major",
-  M: "major",
-  maj: "major",
-  major: "major",
-  m: "minor",
-  min: "minor",
-  minor: "minor",
-  "-": "minor",
-  "7": "dominant seventh",
-  "^7": "major seventh",
-  M7: "major seventh",
-  maj7: "major seventh",
-  m7: "minor seventh",
-  "-7": "minor seventh",
-  o: "diminished",
-  dim: "diminished",
-  o7: "diminished seventh",
-  h7: "half-diminished seventh",
-  m7b5: "half-diminished seventh",
-  aug: "augmented",
-  "+": "augmented",
-  sus: "suspended fourth",
-  sus4: "suspended fourth",
-  sus2: "suspended second",
-  "6": "sixth",
-  m6: "minor sixth",
-  "9": "dominant ninth",
-  m9: "minor ninth",
-  "^9": "major ninth",
-  add9: "added ninth",
-  "11": "eleventh",
-  "13": "thirteenth",
+  "": "大三",
+  M: "大三",
+  maj: "大三",
+  major: "大三",
+  m: "小三",
+  min: "小三",
+  minor: "小三",
+  "-": "小三",
+  "7": "属七",
+  "^7": "大七",
+  M7: "大七",
+  maj7: "大七",
+  m7: "小七",
+  "-7": "小七",
+  o: "减三",
+  dim: "减三",
+  o7: "减七",
+  h7: "半减七",
+  m7b5: "半减七",
+  aug: "增三",
+  "+": "增三",
+  sus: "挂四",
+  sus4: "挂四",
+  sus2: "挂二",
+  "6": "六",
+  m6: "小六",
+  "9": "属九",
+  m9: "小九",
+  "^9": "大九",
+  add9: "加九",
+  "11": "十一",
+  "13": "十三",
 };
 
 const AVAILABILITY: Record<SoundAvailability, string> = {
-  synth: "Synthesized as it plays; no sample file.",
-  bundled: "Bundled with Walzer: plays offline and may ship in apps and games.",
-  "on-demand": "Fetched when a track uses it, and free to reuse.",
+  synth: "播放时实时合成，没有采样文件。",
+  bundled: "随Walzer打包：可离线播放，也可以随应用和游戏一起发布。",
+  "on-demand": "在音轨用到时下载，可自由复用。",
   runtime:
-    "Fetched from GitHub at runtime because the song loads its pack with samples(). The pack has no verified license, so Walzer never bundles it, does not write it to its sample cache and requests it with no-store: do not ship it.",
+    "因为歌曲用samples()加载了它所在的音色包，所以在运行时从GitHub获取。该音色包没有经过核实的许可证，因此Walzer从不打包它、不会把它写入采样缓存，并以no-store方式请求：请勿随作品发布它。",
 };
 
 /**
@@ -241,28 +242,29 @@ function soundLines(
   if (sound?.optIn)
     return [
       gatedMessage(
-        bank ? `bank "${bank}" (${bank}_${name})` : `"${name}"`,
+        bank ? `音色库"${bank}"（${bank}_${name}）` : `"${name}"`,
         sound.optIn,
+        bank ? "bank" : "sound",
       ),
-      `Until then it ${bank ? "is left out" : "plays as a sine"}. License: ${sound.license}.`,
+      `在此之前，它${bank ? "会被略去" : "以正弦波播放"}。许可证：${sound.license}。`,
     ];
   if (!sound)
     return [
-      `"${name}" is not a sound Walzer knows${bank ? ` in bank ${bank}` : ""}; it plays as a sine, unless samples() loads it.`,
+      `"${name}"不是Walzer认识的音色${bank ? `（在音色库${bank}中）` : ""}；除非samples()加载了它，否则以正弦波播放。`,
     ];
-  const lines = [`Sound "${name}": ${sound.what}.`];
+  const lines = [`音色"${name}"：${sound.what}。`];
   if (index !== undefined)
     lines.push(
-      `:${index} picks sample ${index} of the set, counting from 0 and wrapping round.`,
+      `:${index}选取采样组中编号为${index}的采样，从0开始计数，超出范围时循环。`,
     );
-  if (gain !== undefined) lines.push(`:${gain} sets the gain to ${gain}.`);
+  if (gain !== undefined) lines.push(`:${gain}将增益设为${gain}。`);
   lines.push(AVAILABILITY[sound.availability]);
   const origin = [
-    sound.license && `License: ${sound.license}`,
+    sound.license && `许可证：${sound.license}`,
     sound.url &&
       (sound.url.startsWith("audio/")
-        ? `File: ${sound.url}${sound.seconds ? ` (${sound.seconds.toFixed(2)} s)` : ""}`
-        : `From: ${sound.url
+        ? `文件：${sound.url}${sound.seconds ? `（${sound.seconds.toFixed(2)} s）` : ""}`
+        : `来源：${sound.url
             .replace(/^https?:\/\//, "")
             .split("/")
             .slice(0, 3)
@@ -277,18 +279,18 @@ function noteLines(atom: string): string[] {
   const number = Number(value);
   const lines: string[] = [];
   if (value !== "" && Number.isFinite(number))
-    lines.push(`MIDI note ${value}: ${noteName(number)}, ${hz(number)}.`);
+    lines.push(`MIDI音符${value}：${noteName(number)}，${hz(number)}。`);
   else {
     const pitch = parsePitch(value);
     if (!pitch)
       return [
-        `"${value}" is not a note: write a letter, # or b, and an octave (c4, eb3), or a MIDI number.`,
+        `"${value}"不是音符：请写一个字母、可选的#或b，再加八度数（c4、eb3），或者写一个MIDI数字。`,
       ];
     lines.push(
-      `Note ${value}: MIDI ${pitch.midi}, ${hz(pitch.midi)}${pitch.hasOctave ? "" : " (octave 3 when none is written)"}.`,
+      `音符${value}：MIDI ${pitch.midi}，${hz(pitch.midi)}${pitch.hasOctave ? "" : "（未写八度时为第3八度）"}。`,
     );
   }
-  if (extra !== undefined) lines.push(`:${extra} also sets n to ${extra}.`);
+  if (extra !== undefined) lines.push(`:${extra}同时把n设为${extra}。`);
   return lines;
 }
 
@@ -296,19 +298,19 @@ function chordLines(atom: string, chain: ChainInfo): string[] {
   const chord = parseChordSymbol(atom);
   if (!chord)
     return [
-      `"${atom}" is not a chord symbol: a root and a quality, such as C, Am7, F#^7, Bb-7b5 or D/F#.`,
+      `"${atom}"不是和弦符号：应写根音加和弦性质，如C、Am7、F#^7、Bb-7b5或D/F#。`,
     ];
   let notes: number[];
   try {
     notes = chordNotes(atom);
   } catch {
     return [
-      `"${chord.quality}" is not a chord quality Walzer knows (try m, 7, ^7, m7, o, h7, sus, 9).`,
+      `"${chord.quality}"不是Walzer认识的和弦性质（可以试试m、7、^7、m7、o、h7、sus、9）。`,
     ];
   }
   const quality = QUALITY[chord.quality] ?? chord.quality;
   const lines = [
-    `Chord ${atom}: ${chord.root} ${quality}${chord.bass ? ` over ${chord.bass.name}` : ""}, ${notes.map(noteName).join(" ")} in root position.`,
+    `和弦${atom}：${chord.root}${quality}和弦${chord.bass ? `，低音为${chord.bass.name}` : ""}，原位为${notes.map(noteName).join(" ")}。`,
   ];
   const dictionary =
     typeof chain.dictionary === "string" ? chain.dictionary : "ireal";
@@ -323,11 +325,11 @@ function chordLines(atom: string, chain: ChainInfo): string[] {
   const voiced = voiceChordSymbol(atom, { dictionary, anchor, mode });
   if (voiced?.length)
     lines.push(
-      `With .voicing() (${dictionary}, ${mode} ${typeof chain.anchor === "number" ? noteName(anchor) : anchorText}): ${voiced.map(noteName).join(" ")}.`,
+      `使用.voicing()（${dictionary}，${mode} ${typeof chain.anchor === "number" ? noteName(anchor) : anchorText}）：${voiced.map(noteName).join(" ")}。`,
     );
   else if (chain.voicing)
     lines.push(
-      `"${dictionary}" is not a voicing dictionary; use ${voicingDictionaries.join(", ")}.`,
+      `"${dictionary}"不是和弦排列词典；请使用${voicingDictionaries.join("、")}。`,
     );
   return lines;
 }
@@ -336,13 +338,13 @@ function scaleLines(atom: string): string[] {
   const scale = getScale(atom);
   if (!scale)
     return [
-      `"${atom}" is not a scale: write a root and a name, such as C:major, D4:dorian or A:minor:pentatonic.`,
+      `"${atom}"不是音阶：请写根音和音阶名，如C:major、D4:dorian或A:minor:pentatonic。`,
     ];
   const notes = scale.intervals.map((_, i) =>
     midiToNoteName(scaleDegree(scale, i).midi),
   );
   return [
-    `Scale ${atom}: ${notes.join(" ")}. n() numbers count steps along it from 0, the root; ${scale.intervals.length} is the root an octave up.`,
+    `音阶${atom}：${notes.join(" ")}。n()的数字沿音阶从0（根音）开始数步；${scale.intervals.length}是高八度的根音。`,
   ];
 }
 
@@ -350,21 +352,21 @@ function degreeLines(atom: string, chain: ChainInfo): string[] {
   const value = Number(atom.split(":")[0]);
   if (chain.chord)
     return [
-      `Chord note ${atom}: counted from 0, the lowest note of the voiced chord sounding at that moment; past the top note the numbers go on an octave higher.`,
+      `和弦音${atom}：从0开始计数，0是此刻发声的已排列和弦的最低音；超过最高音后，数字继续在高八度上计数。`,
     ];
   if (typeof chain.scale === "string") {
     const scale = getScale(chain.scale);
     if (scale && Number.isFinite(value)) {
       const midi = scaleDegree(scale, value).midi;
       return [
-        `Scale degree ${atom} of ${chain.scale}: ${noteName(midi)} (MIDI ${midi}). 0 is the root; ${scale.intervals.length} is an octave up.`,
+        `${chain.scale}的音阶级数${atom}：${noteName(midi)}（MIDI ${midi}）。0是根音；${scale.intervals.length}是高八度。`,
       ];
     }
   }
   return [
     Number.isFinite(value)
-      ? `n ${atom}: which sample of the sound plays (bd:${atom}), counting from 0. Add .scale("C:major") to make it a scale degree, or .chord() a chord note.`
-      : `n takes numbers; "${atom}" is not one.`,
+      ? `n ${atom}：播放该音色的第几个采样（bd:${atom}），从0开始计数。加上.scale("C:major")可把它变成音阶级数，加上.chord()则变成和弦音。`
+      : `n只接受数字；"${atom}"不是数字。`,
   ];
 }
 
@@ -386,28 +388,24 @@ const BOOLEAN_USES = new Set([
 function booleanLines(atom: string, use: string): string[] {
   const on = TRUE.test(atom) || (!FALSE.test(atom) && atom !== "");
   if (use === "mask")
-    return [
-      on
-        ? `${atom}: the pattern plays in this step.`
-        : `${atom}: the pattern is silent in this step.`,
-    ];
+    return [on ? `${atom}：此步中模式发声。` : `${atom}：此步中模式静音。`];
   if (use === "struct")
     return [
       on
-        ? `${atom}: an event starts here, playing what the pattern holds at this moment.`
-        : `${atom}: nothing starts here.`,
+        ? `${atom}：此处开始一个事件，播放模式此刻的值。`
+        : `${atom}：此处不开始任何事件。`,
     ];
-  return [on ? `${atom}: true in this step.` : `${atom}: false in this step.`];
+  return [on ? `${atom}：此步为真。` : `${atom}：此步为假。`];
 }
 
 function duringLines(atom: string): string[] {
   const m = /^(\d+(?:\.\d+)?|\.\d+)-(\d+(?:\.\d+)?|\.\d+)$/.exec(atom);
   if (!m)
-    return [`during() windows are start-end in bars, such as "0-8 16-24".`];
+    return [`during()的时间窗以小节为单位，写作“起点-终点”，如"0-8 16-24"。`];
   const from = Number(m[1]),
     to = Number(m[2]);
   return [
-    `Bars ${from}–${to}: the track plays from the start of bar ${from + 1} to the end of bar ${to} of the loop (counted from 0 in the code, end excluded). Drag the clip in the timeline to change it.`,
+    `第${from}–${to}小节：音轨从循环的第${from + 1}小节开头播放到第${to}小节结尾（代码中从0计数，不含终点）。在时间线中拖动片段即可修改。`,
   ];
 }
 
@@ -449,7 +447,7 @@ export function valueLines(atom: string, context: StringUse): string[] {
       return noteLines(atom);
     case "anchor":
       return noteLines(atom).map((l) =>
-        l.replace(/^/, "Anchor: voicings stay close to this note. "),
+        l.replace(/^/, "锚点：和弦排列会靠近这个音。"),
       );
     case "n":
       return degreeLines(atom, chain);
@@ -459,58 +457,56 @@ export function valueLines(atom: string, context: StringUse): string[] {
       return scaleLines(atom);
     case "freq": {
       const f = Number(atom);
-      if (!(f > 0)) return [`freq takes a frequency in hertz.`];
+      if (!(f > 0)) return [`freq接受以赫兹为单位的频率。`];
       const midi = 69 + 12 * Math.log2(f / 440);
       return [
-        `${atom} Hz: about ${midiToNoteName(midi)} (MIDI ${midi.toFixed(2)}).`,
+        `${atom} Hz：约为${midiToNoteName(midi)}（MIDI ${midi.toFixed(2)}）。`,
       ];
     }
     case "bank": {
       const bank = findBank(atom);
       if (bank && !context.optIns?.has("machines"))
         return [
-          gatedMessage(`bank "${bank.name}"`, "machines"),
-          "Until then its sounds are left out.",
+          gatedMessage(`音色库"${bank.name}"`, "machines", "bank"),
+          "在此之前，它的音色会被略去。",
         ];
       return bank
         ? [
-            `Drum machine ${bank.name} (drum machines pack): ${bank.sounds.length} sounds (${bank.sounds.slice(0, 8).join(", ")}${bank.sounds.length > 8 ? ", …" : ""}).`,
+            `鼓机${bank.name}（鼓机音色包）：${bank.sounds.length}个音色（${bank.sounds.slice(0, 8).join("、")}${bank.sounds.length > 8 ? "……" : ""}）。`,
             AVAILABILITY.runtime,
           ]
         : [
-            `"${atom}" is not a drum machine bank Walzer knows; a bank names sounds of a sample map, such as one loaded with samples().`,
+            `"${atom}"不是Walzer认识的鼓机音色库；音色库用于指明某个采样映射中的音色，例如用samples()加载的采样映射。`,
           ];
     }
     case "dictionary":
       return voicingDictionaries.includes(atom)
         ? [
-            `Voicing dictionary ${atom}: ${VOICING_STYLE_HELP[atom]}. .voicing() builds these shapes from any chord's tones.`,
+            `和弦排列词典${atom}：${VOICING_STYLE_HELP[atom]}。.voicing()会用任意和弦的音构建这些形态。`,
           ]
         : [
-            `"${atom}" is not a voicing dictionary; use ${voicingDictionaries.join(", ")}.`,
+            `"${atom}"不是和弦排列词典；请使用${voicingDictionaries.join("、")}。`,
           ];
     case "mode": {
       const [mode = "", anchor] = atom.split(":");
       const modes: Record<string, string> = {
-        below: "the top note at or below the anchor (the default)",
-        above: "the bottom note at or above the anchor",
-        duck: "like below, leaving out the anchor note itself",
-        root: "the chord's root (or slash bass) at or below the anchor, the rest above it",
+        below: "最高音位于锚点或其下方（默认）",
+        above: "最低音位于锚点或其上方",
+        duck: "与below相同，但不含锚点音本身",
+        root: "和弦根音（或斜线和弦的低音）位于锚点或其下方，其余音在其上方",
       };
       return modes[mode]
         ? [
-            `Voicing mode ${mode}: ${modes[mode]}.${anchor ? ` :${anchor} sets the anchor.` : ""}`,
+            `和弦排列模式${mode}：${modes[mode]}。${anchor ? `:${anchor}设置锚点。` : ""}`,
           ]
-        : [`Voicing modes are below, above, duck and root.`];
+        : [`和弦排列模式有below、above、duck和root。`];
     }
     case "arp":
       return [
-        `Chord note ${atom}: counted from 0, the lowest note of each chord, wrapping round.`,
+        `和弦音${atom}：从0开始计数，0是每个和弦的最低音，超出范围时循环。`,
       ];
     case "vowel":
-      return [
-        `Vowel ${atom}: the formant filter makes the sound say "${atom}".`,
-      ];
+      return [`元音${atom}：共振峰滤波器让声音发出"${atom}"的音。`];
     case "during":
       return duringLines(atom);
   }
@@ -521,13 +517,13 @@ export function valueLines(atom: string, context: StringUse): string[] {
     const parts = atom.split(":");
     if (parts.length > 1 && spec?.split.length)
       return [
-        `${atom}: sets ${parts
+        `${atom}：设置${parts
           .slice(0, spec.split.length)
           .map((p, i) => `${spec.split[i]} ${p}`)
-          .join(", ")}.`,
+          .join("，")}。`,
       ];
     return [
-      `${control.canonical} ${atom}${/^[-\d.]+$/.test(atom) && /^(Hz|seconds|semitones|dB|cycles|octaves)$/.test(control.help.value) ? ` ${control.help.value === "seconds" ? "s" : control.help.value}` : ""}: ${control.help.info}`,
+      `${control.canonical} ${atom}${/^[-\d.]+$/.test(atom) && /^(Hz|seconds|semitones|dB|cycles|octaves)$/.test(control.help.value) ? ` ${control.help.value === "seconds" ? "s" : control.help.value}` : ""}：${control.help.info}`,
     ];
   }
   const f = functionsByName.get(kind);
@@ -539,13 +535,13 @@ export function valueLines(atom: string, context: StringUse): string[] {
     const arg = names[context.arg ?? 0];
     const label =
       arg && /^[a-z][\w ]*$/i.test(arg)
-        ? `the ${arg} of ${kind}()`
-        : `an argument of ${kind}()`;
-    return [`${atom}: ${label}, changing as this pattern does.`];
+        ? `${kind}()的参数${arg}`
+        : `${kind}()的一个参数`;
+    return [`${atom}：${label}，随该模式变化。`];
   }
   const number = Number(atom);
-  if (atom !== "" && Number.isFinite(number)) return [`The number ${atom}.`];
-  return [`The value "${atom}".`];
+  if (atom !== "" && Number.isFinite(number)) return [`数字${atom}。`];
+  return [`值"${atom}"。`];
 }
 
 /** The euclid arguments around `offset`, when it is inside `(…)`. */
@@ -580,7 +576,7 @@ function euclidLine(text: string) {
     .split(/,(?![^<[{]*[>\]}])/)
     .map((a) => a.trim());
   const [pulses, steps, rotation] = args;
-  return `${text}  Euclidean rhythm: ${pulses} hit${pulses === "1" ? "" : "s"} spread as evenly as possible over ${steps} steps${rotation ? `, rotated by ${rotation}` : ""}. Each argument may be a pattern ("<3 5>").`;
+  return `${text}  欧几里得节奏：${pulses}次击打尽可能均匀地分布在${steps}步中${rotation ? `，旋转${rotation}步` : ""}。每个参数都可以是模式（"<3 5>"）。`;
 }
 
 /** Explains the token at `offset` of a mini-notation string. */
@@ -609,12 +605,10 @@ export function tokenLines(
         "}": "{ … }",
       }[token.text]!;
       if (pair === "[ … ]")
-        return [
-          `${pair}  Group: the steps inside share one step of the sequence around them.`,
-        ];
+        return [`${pair}  分组：其中的各步共同占据外层序列中的一步。`];
       if (pair === "< … >")
         return [
-          `${pair}  Alternate: one step per cycle, taking turns: "<a b>" plays a in one cycle and b in the next.`,
+          `${pair}  轮换：每个周期取一步，轮流播放："<a b>"在一个周期播放a，在下一个周期播放b。`,
         ];
       // `%n` follows the closing brace.
       let close = token.to;
@@ -627,69 +621,67 @@ export function tokenLines(
         ? (/^%(-?[\d.]+)/.exec(after)?.[1] ?? bracketAt(after, 1))
         : undefined;
       return [
-        `${pair}  Polymeter: the layers (separated by ",") all step at the rate of ${steps ? `${steps} steps per cycle` : "the first layer"}, so layers of other lengths drift against it.`,
+        `${pair}  复节拍：各层（用","分隔）都按${steps ? `每周期${steps}步` : "第一层"}的速率前进，因此长度不同的层会与之错开。`,
       ];
     }
     case "layer":
-      return [",  Layer: the parts on either side play at the same time."];
+      return [",  叠层：两侧的部分同时播放。"];
     case "choice":
       return [
-        "|  Random choice: each cycle one of the alternatives plays (seeded, so the song repeats).",
+        "|  随机选择：每个周期播放其中一个备选项（使用固定种子，因此歌曲每次都一样）。",
       ];
     case "group":
-      return ['.  Separates groups: "a b . c d e" is "[a b] [c d e]".'];
+      return ['.  分隔分组："a b . c d e"即"[a b] [c d e]"。'];
     case "range":
-      return ['..  Range: "0 .. 3" plays 0 1 2 3 as separate steps.'];
+      return ['..  范围："0 .. 3"把0 1 2 3作为各自独立的步来播放。'];
     case "elongate":
-      return ["_  Holds the step before it for one more step."];
+      return ["_  把前一步再延长一步。"];
     case "rest":
-      return [`${token.text}  Rest: silence for one step.`];
+      return [`${token.text}  休止：静音一步。`];
     case "replicate": {
       const n = token.text.slice(1);
       return [
         n
-          ? `!${n}  Repeats the step ${n} times in all, each copy its own step.`
-          : "!  Repeats the step before it once more, as its own step.",
+          ? `!${n}  把该步总共重复${n}次，每次重复各占一步。`
+          : "!  把前一步再重复一次，单独占一步。",
       ];
     }
     case "weight": {
       const n = token.text.slice(1) || "2";
       return [
-        `@${n}  Weight: this step lasts ${n} units instead of 1${insideAlternation(tokens, token.from) ? ` (inside < > that is ${n} cycles)` : ""}.`,
+        `@${n}  权重：此步持续${n}个单位，而不是1个${insideAlternation(tokens, token.from) ? `（在< >中即${n}个周期）` : ""}。`,
       ];
     }
     case "degrade": {
       const p = token.text.slice(1);
       return [
         p
-          ? `?${p}  Leaves the event out at random, with probability ${p} (seeded).`
-          : "?  Leaves the event out at random, half of the time (seeded).",
+          ? `?${p}  以${p}的概率随机略去该事件（使用固定种子）。`
+          : "?  随机略去该事件，概率为一半（使用固定种子）。",
       ];
     }
     case "fast": {
       const n = factor(token);
       return [
         n.startsWith("<") || n.startsWith("[")
-          ? `*${n}  Faster by a pattern: plays ${n} times in its step, the factor changing as that pattern does.`
-          : `*${n}  Faster: plays ${n} times within its step.`,
+          ? `*${n}  按模式加速：在它所占的一步内播放${n}次，倍数随该模式变化。`
+          : `*${n}  加速：在它所占的一步内播放${n}次。`,
       ];
     }
     case "slow": {
       const n = factor(token);
       return [
         n.startsWith("<") || n.startsWith("[")
-          ? `/${n}  Slower by a pattern: one pass takes ${n} steps, changing as that pattern does.`
-          : `/${n}  Slower: one pass takes ${n} steps (inside < >, ${n} cycles).`,
+          ? `/${n}  按模式减速：播放一遍需要${n}步，随该模式变化。`
+          : `/${n}  减速：播放一遍需要${n}步（在< >中为${n}个周期）。`,
       ];
     }
     case "steps":
-      return [
-        `%${factor(token)}  Steps per cycle of the polymeter { } before it.`,
-      ];
+      return [`%${factor(token)}  前面的复节拍{ }每周期的步数。`];
     case "atom": {
       if (token.text.endsWith(":"))
         return [
-          `${token.text}  The colon joins this value with the pattern after it: ${token.text}<1 2> plays ${token.text}1, then ${token.text}2.`,
+          `${token.text}  冒号把这个值与其后的模式连接起来：${token.text}<1 2>先播放${token.text}1，再播放${token.text}2。`,
         ];
       return valueLines(token.text, context);
     }
@@ -821,9 +813,9 @@ export function patternGrid(
   const chain = context.chain ?? {};
   const note =
     kind === "n" && !chain.chord && typeof chain.scale === "string"
-      ? `Degrees shown as notes in ${chain.scale}.`
+      ? `音阶级数按${chain.scale}显示为音符。`
       : kind === "note" && /\d/.test(text) && /(^|[\s<[{,])-?\d/.test(text)
-        ? "MIDI numbers shown as note names."
+        ? "MIDI数字显示为音名。"
         : undefined;
   return { rows, period, ...(note ? { note } : {}) };
 }
@@ -937,17 +929,17 @@ export function completions(): Completions {
       });
     }
   const from: Record<SoundAvailability, string> = {
-    synth: "synth",
-    bundled: "bundled",
-    "on-demand": "on demand",
-    runtime: "runtime, no collection-wide license",
+    synth: "合成器",
+    bundled: "内置",
+    "on-demand": "按需下载",
+    runtime: "运行时获取，合集无统一许可证",
   };
   const catalog = soundCatalog();
   const soundOption = (s: (typeof catalog)[number]): Completion => ({
     label: s.name,
     type: "constant",
     detail: `${s.from} · ${from[s.availability]}`,
-    info: `${AVAILABILITY[s.availability]} ${s.license ? `License: ${s.license}.` : ""}`.trim(),
+    info: `${AVAILABILITY[s.availability]}${s.license ? `许可证：${s.license}。` : ""}`,
     boost: s.availability === "bundled" || s.availability === "synth" ? 1 : 0,
   });
   const sounds = catalog.filter((s) => !s.gated).map(soundOption);
@@ -957,33 +949,33 @@ export function completions(): Completions {
   const banks = bankNames().map((b): Completion => ({
     label: b.name,
     type: "constant",
-    detail: `${b.sounds.length} sounds · drum machines pack, no license published`,
-    info: `${b.sounds.join(" ")}. ${AVAILABILITY.runtime}`,
+    detail: `${b.sounds.length}个音色 · 鼓机音色包，未公布许可证`,
+    info: `${b.sounds.join(" ")}。${AVAILABILITY.runtime}`,
   }));
   const scales = scaleNames.map((label): Completion => ({
     label,
     type: "enum",
-    detail: "scale",
+    detail: "音阶",
   }));
   const chords = CHORD_SYMBOLS.map((label): Completion => ({
     label,
     type: "enum",
-    detail: QUALITY[label] ? `chord · ${QUALITY[label]}` : "chord",
+    detail: QUALITY[label] ? `${QUALITY[label]}和弦` : "和弦",
   }));
   const dictionaries = voicingDictionaries.map((label): Completion => ({
     label,
     type: "enum",
-    detail: "voicing style",
+    detail: "和弦排列风格",
     info: VOICING_STYLE_HELP[label],
   }));
   const modes = ["below", "above", "duck", "root"].map((label): Completion => ({
     label,
     type: "enum",
-    detail: "voicing mode",
+    detail: "和弦排列模式",
   }));
   const vowels = "a e i o u ae aa oe ue y uh un en an on"
     .split(" ")
-    .map((label): Completion => ({ label, type: "enum", detail: "vowel" }));
+    .map((label): Completion => ({ label, type: "enum", detail: "元音" }));
   built = {
     globals,
     methods,

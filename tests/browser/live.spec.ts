@@ -62,7 +62,7 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   await page.locator("#intensity").fill("0");
   await setCode(page, base("c4 e4 g4 b4"));
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
 
   // Highlighting follows the lead's tokens (its sound name is mini-notation too); the
@@ -89,13 +89,13 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   const before = await seconds(page);
   await setCode(page, base("a5 a5 a5 a5"));
   await expect(page.locator("#compile-state")).toHaveText(
-    /(next: bar|live from bar) \d+/,
+    /(下一处：第|自第) \d+ 小节/,
   );
   const bar = await stateNumber(page);
   // Edited text is never lit from the old score's spans.
   expect(await lit(page)).not.toContain("a5");
   await expect(page.locator("#compile-state")).toHaveText(
-    `live from bar ${bar}`,
+    `自第 ${bar} 小节起生效`,
   );
   // Bar N starts at N − 1 seconds: the hand-over happened on that boundary, not before.
   expect(await seconds(page)).toBeGreaterThanOrEqual(bar - 1);
@@ -106,7 +106,7 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   // Broken text keeps the last working version playing and highlighted.
   await setCode(page, base("a5 [a5"));
   await expect(page.locator("#compile-state")).toHaveText(
-    "error · still playing last",
+    "错误 · 仍在播放上一版",
   );
   await expect(page.locator("#editor-error")).toContainText("Line 2");
   const during = await seconds(page);
@@ -117,7 +117,9 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   // Rapid drafts: only the latest one is applied.
   for (const lead of ["d4 d4 d4 d4", "f4 f4 f4 f4", "e5 e5 e5 e5"])
     await setCode(page, base(lead));
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await expect.poll(() => lit(page)).toEqual(["e5", "sine"]);
 
   // Repeated hand-overs leave no doubled voices or graphs behind.
@@ -132,7 +134,9 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   const steady = await level();
   for (const lead of ["e5 e5 e5 e5", "e5 e5 e5 e5 ", " e5 e5 e5 e5"]) {
     await setCode(page, base(lead));
-    await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+    await expect(page.locator("#compile-state")).toHaveText(
+      /自第 \d+ 小节起生效/,
+    );
   }
   await page.waitForTimeout(1500);
   expect(await level()).toBeLessThan(steady * 1.6 + 0.01);
@@ -140,15 +144,19 @@ test("live edits hand over at the next cycle and highlight what sounds", async (
   // Stop cancels a queued change; nothing keeps sounding or applies later.
   // Slow the bar first so the queued state lasts long enough to observe and stop it.
   await setCode(page, base("e5 e5 e5 e5", 60));
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await setCode(page, base("g5 g5 g5 g5", 60));
-  await expect(page.locator("#compile-state")).toHaveText(/next: bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /下一处：第 \d+ 小节/,
+  );
   await page.locator("#stop").click();
   await expect(page.locator("#position")).toHaveText("0:00");
   await expect.poll(() => peak(page)).toBeLessThan(0.0001);
   await page.waitForTimeout(1500);
   await expect(page.locator(".cm-live-note")).toHaveCount(0);
-  await expect(page.locator("#compile-state")).not.toHaveText(/next|live/);
+  await expect(page.locator("#compile-state")).not.toHaveText(/下一处|生效/);
   expect(errors).toEqual([]);
 });
 
@@ -158,14 +166,16 @@ test("a tempo edit keeps the cycle position", async ({ page }) => {
     Number((await page.locator("#bar-beat").textContent())!.split(".")[0]);
   await setCode(page, base("c4 e4 g4 b4"));
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await expect.poll(bar).toBeGreaterThanOrEqual(3);
   await setCode(page, base("c4 e4 g4 b4", 120));
   await expect(page.locator("#compile-state")).toHaveText(
-    /(next: bar|live from bar) \d+/,
+    /(下一处：第|自第) \d+ 小节/,
   );
   const next = await stateNumber(page);
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await expect(page.locator("#tempo")).toHaveText("120");
   // Seconds jump to the slower timeline; the bar count carries on from the boundary.
   expect(await bar()).toBeGreaterThanOrEqual(next);
@@ -181,15 +191,18 @@ test("a live edit that shortens the loop wraps into the new length", async ({
   await open(page, errors);
   await setCode(page, base("c4 e4 g4 b4"));
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await expect
     .poll(() => seconds(page), { timeout: 10000 })
     .toBeGreaterThanOrEqual(5);
   // Four bars: the hand-over lands on the same cycle modulo the new length.
   await setCode(page, base("c4 e4 g4 b4").replace("bars: 40", "bars: 4"));
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/, {
-    timeout: 5000,
-  });
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+    {
+      timeout: 5000,
+    },
+  );
   await expect(page.locator("#bars")).toHaveText("4");
   await expect.poll(() => seconds(page)).toBeLessThan(4);
   await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
@@ -207,7 +220,7 @@ test("a lane's gain slider is heard at once, not at the next cycle", async ({
     `song({ bpm: 20, bars: 1 })
 pad: note("a4").s("sine").sustain(1).gain(0.8)`,
   );
-  await expect(page.locator("#compile-state")).toHaveText(/compiles/);
+  await expect(page.locator("#compile-state")).toHaveText(/编译通过/);
   await page.locator("#play").click();
   await expect.poll(() => peak(page), { timeout: 10000 }).toBeGreaterThan(0.1);
   const before = await peak(page);

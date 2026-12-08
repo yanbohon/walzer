@@ -17,24 +17,12 @@ const EXPECTED: Record<
   string,
   { bars: number; bpm: number; events: [number, number]; once?: true }
 > = {
-  "dahoam-fable.music.js": { bars: 16, bpm: 108, events: [540, 820] },
-  "dahoam-astra.music.js": { bars: 16, bpm: 108, events: [290, 440] },
-  "dahoam-neon.music.js": { bars: 16, bpm: 106, events: [570, 870] },
-  "kanal-fable.music.js": { bars: 24, bpm: 104, events: [870, 1320] },
-  "kanal-astra.music.js": { bars: 16, bpm: 104, events: [400, 605] },
-  "kanal-neon.music.js": { bars: 16, bpm: 94, events: [720, 1090] },
-  "krampus-fable.music.js": { bars: 24, bpm: 150, events: [820, 1250] },
-  "krampus-astra.music.js": { bars: 16, bpm: 150, events: [285, 435] },
-  "krampus-neon.music.js": { bars: 32, bpm: 150, events: [860, 1300] },
-  "melange-fable.music.js": { bars: 16, bpm: 126, events: [1290, 1940] },
-  "melange-astra.music.js": { bars: 16, bpm: 126, events: [640, 965] },
-  "melange-neon.music.js": { bars: 24, bpm: 128, events: [1670, 2510] },
-  "servus-fable.music.js": { bars: 8, bpm: 64, events: [70, 110], once: true },
-  "servus-astra.music.js": { bars: 8, bpm: 100, events: [20, 30], once: true },
-  "servus-neon.music.js": { bars: 8, bpm: 80, events: [110, 180], once: true },
-  "wolkerl-fable.music.js": { bars: 16, bpm: 148, events: [720, 1090] },
-  "wolkerl-astra.music.js": { bars: 16, bpm: 146, events: [460, 690] },
-  "wolkerl-neon.music.js": { bars: 16, bpm: 140, events: [640, 970] },
+  "full-throttle.music.js": {
+    bars: 16,
+    bpm: 128,
+    events: [740, 1110],
+    once: true,
+  },
 };
 
 /** Methods and builders of Walzer's first language that no longer exist. */
@@ -111,13 +99,15 @@ const reader = (file: string) => {
   };
 };
 
-// Melange opens the editor: drums, bass, chords and the hook play from bar 0.
-for (const [file, parts] of [
-  ["melange-fable.music.js", ["kick", "clap", "hats", "bass", "stabs", "hook"]],
-  ["melange-neon.music.js", ["kick", "clap", "hats", "bass", "saws", "lead"]],
-] as const)
-  test(`${file} is full from the first bar`, () => {
-    const { bars } = reader(file);
-    for (const name of parts)
-      assert.ok(bars(name).has(0), `${name} misses bar 0`);
-  });
+// Full Throttle opens the editor: the intro plays from bar 0, the groove from bar 4.
+test("full-throttle.music.js follows the film's sections", () => {
+  const { bars } = reader("full-throttle.music.js");
+  for (const name of ["intro", "tick", "heart"])
+    assert.ok(bars(name).has(0), `${name} misses bar 0`);
+  for (const name of ["kick", "clap", "hats", "sub", "chip"])
+    assert.ok(bars(name).has(4), `${name} misses bar 4`);
+  assert.ok(!bars("kick").has(3), "the kick drops out in the carriage");
+  for (const name of ["stabs", "lead"])
+    assert.ok(bars(name).has(10), `${name} misses the drop`);
+  assert.ok(bars("logo").has(14), "logo misses bar 14");
+});

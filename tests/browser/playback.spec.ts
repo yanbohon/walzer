@@ -17,7 +17,7 @@ keys: note("c4 e4 g4 c5").s("triangle").release(0.5)`,
   );
   await expect(page.locator("#duration")).toHaveText("0:01");
   await playing(page);
-  await expect(page.locator("#status")).toHaveText(/^Playing\./);
+  await expect(page.locator("#status")).toHaveText(/^播放中。/);
   await expect(page.locator("#loop-count")).not.toHaveText("1", {
     timeout: 10000,
   });
@@ -47,7 +47,7 @@ keys: note("c4 e4 g4 c5").s("triangle").release(0.5)`,
   }
   expect(loud).toBeGreaterThan(1000);
   expect(tail).toBeGreaterThan(50);
-  await expect(page.locator("#status")).toContainText("WAV ready");
+  await expect(page.locator("#status")).toContainText("WAV 已就绪");
 
   const json = page.waitForEvent("download");
   await page.locator("#export-score").click();
@@ -72,7 +72,7 @@ lead: note("c4").slow(4).s("sine").sustain(0.7).intensity(0.5)`,
   await expect(page.locator("#intensity-marks > *")).toHaveCount(1);
   await page.locator("#intensity").fill("0");
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await expect.poll(() => peak(page)).toBeLessThan(0.0001);
   await page.locator("#intensity").fill("100");
   await expect.poll(() => peak(page)).toBeGreaterThan(0.01);
@@ -100,7 +100,7 @@ test("errors name their line; warnings show in the status line", async ({
   );
   await playing(page);
   await expect(page.locator("#status")).toContainText(
-    'Playing. ⚠ Unknown sound "nosuchsound"',
+    '播放中。 ⚠ Unknown sound "nosuchsound"',
   );
   await page.locator("#stop").click();
   expect(errors).toEqual([]);

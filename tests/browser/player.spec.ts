@@ -11,7 +11,7 @@ type Win = typeof window & {
 test.beforeEach(({ page }) => meterAudio(page));
 
 const playing = (page: Page) =>
-  expect(page.locator("#status")).toContainText("Playing", { timeout: 20000 });
+  expect(page.locator("#status")).toContainText("播放中", { timeout: 20000 });
 
 test("play() starts a module-style song and the app drives its intensity", async ({
   page,
@@ -30,7 +30,7 @@ test("play() starts a module-style song and the app drives its intensity", async
   ).toEqual({ missing: [], warnings: [], level: 0.3 });
 
   // The bar counter follows the engine's position.
-  await expect(page.locator("#status")).toContainText(/bar [2-4]/);
+  await expect(page.locator("#status")).toContainText(/第 [2-4] 小节/);
 
   await page.locator("#intensity").fill("0.9");
   await expect
@@ -38,7 +38,7 @@ test("play() starts a module-style song and the app drives its intensity", async
     .toBe(0.9);
 
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toHaveText("Stopped");
+  await expect(page.locator("#status")).toHaveText("已停止");
   await expect.poll(() => peak(page)).toBe(0);
   expect(errors).toEqual([]);
 });

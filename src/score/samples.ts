@@ -907,7 +907,7 @@ export interface SoundEntry {
   gated?: GatedPack;
 }
 
-const PRESET_NOTE = "Walzer preset";
+const PRESET_NOTE = "Walzer预设";
 
 /** Every sound name the registry knows without `samples()`, with its source and license. */
 export function soundCatalog(): SoundEntry[] {
@@ -1046,9 +1046,10 @@ export function describeSound(
       optIn: resolved.optIn,
       what: gatedMessage(
         resolved.kind === "missing"
-          ? `bank "${options.bank}" (${resolved.name})`
+          ? `音色库"${options.bank}"（${resolved.name}）`
           : `"${name}"`,
         resolved.optIn,
+        resolved.kind === "missing" ? "bank" : "sound",
       ),
       license: resolved.optIn === "dirt" ? DIRT_LICENSE : MACHINES_LICENSE,
     };
@@ -1056,15 +1057,15 @@ export function describeSound(
   if (resolved.kind === "missing")
     return {
       availability: "runtime",
-      what: `${options.bank} has no "${name}" (${resolved.name}); the event is left out`,
+      what: `${options.bank}中没有"${name}"（${resolved.name}），该事件会被略去`,
       license: "",
     };
   if (resolved.kind === "synth")
     return {
       availability: "synth",
       what: SYNTH_PRESETS[name]
-        ? `${PRESET_NOTE}: a ${resolved.wave} synth with its own envelope and filter`
-        : `${resolved.wave} synth`,
+        ? `${PRESET_NOTE}：带有自身包络和滤波器的${resolved.wave}合成器`
+        : `${resolved.wave}合成器`,
       license: "MIT",
     };
   const { source, asset, label } = resolved;
@@ -1079,17 +1080,17 @@ export function describeSound(
         : asset.startsWith("dirt/")
           ? "Dirt-Samples"
           : asset.startsWith("tdm/")
-            ? "the drum machines pack"
+            ? "鼓机音色包"
             : "Walzer";
   const availability: SoundAvailability = source.bundled
     ? "bundled"
-    : pack === "Dirt-Samples" || pack === "the drum machines pack"
+    : pack === "Dirt-Samples" || pack === "鼓机音色包"
       ? "runtime"
       : "on-demand";
-  const kind = resolved.pitched ? "sampled instrument" : "sample";
+  const kind = resolved.pitched ? "采样乐器" : "采样";
   return {
     availability,
-    what: `${kind} ${label} from ${pack}`,
+    what: `${kind}${label}，来自${pack}`,
     license: source.license,
     ...(source.url ? { url: source.url } : {}),
     ...(resolved.seconds ? { seconds: resolved.seconds } : {}),

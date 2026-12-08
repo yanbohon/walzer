@@ -50,7 +50,7 @@ pad: chord("C3:m7").voicing().s("pad").room(0.5).roomsize(0.5)`;
       }, cores);
       await open(page);
       await page.locator("#editor").fill(score);
-      await expect(page.locator("#note-count")).toContainText("4 layers");
+      await expect(page.locator("#note-count")).toContainText("4 层");
       await expect(page.locator("#roll")).toHaveAttribute(
         "data-waveforms",
         "ready",
@@ -105,7 +105,7 @@ test("track waveforms show rendered audio and follow idle edits, intensity and s
   await open(page, errors);
   await page.locator("#editor").fill(source(0.8));
   await expect(page.locator("#note-count")).toHaveText(
-    "24 notes · 2 layers · loops",
+    "24 个音符 · 2 层 · 循环",
   );
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
@@ -144,11 +144,11 @@ test("track waveforms show rendered audio and follow idle edits, intensity and s
       `song({ bpm: 60, bars: 32 })\npad: chord("<C^7 Am7 Dm7 G7>").voicing().s("supersaw").room(0.4)\nbeat: s("bd*4, hh*8")`,
     );
   await expect(page.locator("#note-count")).toHaveText(
-    "512 notes · 2 layers · loops",
+    "512 个音符 · 2 层 · 循环",
   );
   await page.locator("#editor").fill(source(0.4));
   await expect(page.locator("#note-count")).toHaveText(
-    "24 notes · 2 layers · loops",
+    "24 个音符 · 2 层 · 循环",
   );
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
@@ -160,7 +160,7 @@ test("track waveforms show rendered audio and follow idle edits, intensity and s
   expect(await canvas()).toBe(settled);
 
   await page.locator("#editor").fill("const broken = ;");
-  await expect(page.locator("#compile-state")).toHaveText("error");
+  await expect(page.locator("#compile-state")).toHaveText("错误");
   expect(await canvas()).toBe(settled);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect
@@ -178,7 +178,7 @@ test("waveforms follow a live edit at once; audio takes over at the cycle", asyn
   await open(page);
   await page.locator("#editor").fill(source(0.8));
   await expect(page.locator("#note-count")).toHaveText(
-    "24 notes · 2 layers · loops",
+    "24 个音符 · 2 层 · 循环",
   );
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
@@ -187,14 +187,18 @@ test("waveforms follow a live edit at once; audio takes over at the cycle", asyn
   const lane = page.locator(".lane-label").first();
   const peak = Number(await lane.getAttribute("data-peak"));
   await page.locator("#play").click();
-  await expect(page.locator("#status")).toContainText("Playing");
+  await expect(page.locator("#status")).toContainText("播放中");
   await page.locator("#editor").fill(source(0.2));
   // The track view shows the code as written while the audio is still queued.
   await expect
     .poll(async () => Number(await lane.getAttribute("data-peak")))
     .toBeLessThan(peak * 0.3);
-  await expect(page.locator("#compile-state")).toHaveText(/next: bar/);
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /下一处：第 \d+ 小节/,
+  );
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
     "ready",

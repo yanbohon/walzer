@@ -144,20 +144,20 @@ function envelope(
     knobs: [
       {
         key: keys.attack,
-        label: "Attack",
+        label: "起音",
         scale: TIME,
         fallback: fallbacks[0],
       },
-      { key: keys.decay, label: "Decay", scale: TIME, fallback: fallbacks[1] },
+      { key: keys.decay, label: "衰减", scale: TIME, fallback: fallbacks[1] },
       {
         key: keys.sustain,
-        label: "Sustain",
+        label: "延音",
         scale: UNIT,
         fallback: fallbacks[2],
       },
       {
         key: keys.release,
-        label: "Release",
+        label: "释音",
         scale: TIME,
         fallback: fallbacks[3],
       },
@@ -183,7 +183,7 @@ const filterEnvelope = (p: "lp" | "hp" | "bp") =>
   envelope(p, [0.005, 0.1, 0, 0.01], {
     depth: {
       key: `${p}env`,
-      label: "Depth",
+      label: "深度",
       scale: { min: -8, max: 8, decimals: 2, show: octaves },
       fallback: 0,
     },
@@ -204,7 +204,7 @@ function filter(focus: FilterKind): Widget {
     knobs: [
       {
         key: own.hz,
-        label: "Cutoff",
+        label: "截止频率",
         scale: HZ,
         fallback: 1000,
         insert: own.insert[0],
@@ -212,14 +212,14 @@ function filter(focus: FilterKind): Widget {
       focus === "bp"
         ? {
             key: own.q,
-            label: "Narrowness",
+            label: "窄度",
             scale: { min: 0.1, max: 30, curve: "log", decimals: 2 },
             fallback: 1,
             insert: own.insert[1],
           }
         : {
             key: own.q,
-            label: "Resonance",
+            label: "共振",
             scale: { min: 0, max: 30, decimals: 1, show: decibel },
             fallback: 1,
             insert: own.insert[1],
@@ -230,7 +230,7 @@ function filter(focus: FilterKind): Widget {
         ? [
             {
               key: "ftype",
-              label: "Slope",
+              label: "斜率",
               options: ["12db", "24db", "ladder"],
               fallback: "12db",
             },
@@ -258,10 +258,10 @@ const AMOUNT: Scale = { min: 0, max: 10, curve: "power", decimals: 2 };
 function distortion(type?: string): Widget {
   return {
     knobs: [
-      { key: "distort", label: "Amount", scale: AMOUNT, fallback: 0 },
+      { key: "distort", label: "强度", scale: AMOUNT, fallback: 0 },
       {
         key: "distortvol",
-        label: "Level",
+        label: "电平",
         scale: LEVEL,
         fallback: 1,
         optional: true,
@@ -272,7 +272,7 @@ function distortion(type?: string): Widget {
       : [
           {
             key: "distorttype",
-            label: "Curve",
+            label: "曲线",
             options: ["scurve", ...DISTORTION_TYPES],
             fallback: "scurve",
           },
@@ -286,7 +286,7 @@ function distortion(type?: string): Widget {
 
 const rate = (key: string): Knob => ({
   key,
-  label: "Rate",
+  label: "速率",
   scale: RATE,
   fallback: 0,
 });
@@ -294,27 +294,27 @@ const semitones = (v: number) => `${trim(v, 2)} st`;
 
 const ECHO: Widget = {
   knobs: [
-    { key: "delay", label: "Send", scale: UNIT, fallback: 0 },
+    { key: "delay", label: "发送量", scale: UNIT, fallback: 0 },
     {
       key: "delaytime",
-      label: "Time",
+      label: "时间",
       scale: TIME,
       fallback: 0.25,
       show: (v) => !v.has("delaysync"),
     },
     {
       key: "delaysync",
-      label: "Time",
+      label: "时间",
       scale: {
         min: 0,
         max: 1,
         decimals: 3,
-        show: (v) => `${trim(v, 3)} cycle`,
+        show: (v) => `${trim(v, 3)} 周期`,
       },
       fallback: 0,
       optional: true,
     },
-    { key: "delayfeedback", label: "Feedback", scale: UNIT, fallback: 0.5 },
+    { key: "delayfeedback", label: "反馈", scale: UNIT, fallback: 0.5 },
   ],
   picture: (v, lock) =>
     echoPicture(
@@ -326,10 +326,10 @@ const ECHO: Widget = {
 };
 const SPACE: Widget = {
   knobs: [
-    { key: "room", label: "Send", scale: UNIT, fallback: 0 },
+    { key: "room", label: "发送量", scale: UNIT, fallback: 0 },
     {
       key: "roomsize",
-      label: "Size",
+      label: "尺寸",
       scale: {
         min: 0,
         max: 10,
@@ -342,28 +342,28 @@ const SPACE: Widget = {
     },
     {
       key: "roomfade",
-      label: "Swell",
+      label: "渐强",
       scale: TIME,
       fallback: 0.1,
       optional: true,
     },
     {
       key: "roompredelay",
-      label: "Pre-delay",
+      label: "预延迟",
       scale: { ...TIME, max: 0.5 },
       fallback: 0,
       optional: true,
     },
     {
       key: "roomlp",
-      label: "Bright",
+      label: "亮度",
       scale: HZ,
       fallback: 15000,
       optional: true,
     },
     {
       key: "roomdim",
-      label: "Dims to",
+      label: "衰减至",
       scale: HZ,
       fallback: 1000,
       optional: true,
@@ -383,10 +383,10 @@ const SPACE: Widget = {
 };
 const side = (pan: number) => {
   const off = Math.round(Math.abs(pan - 0.5) * 200);
-  return off ? `${off}% ${pan < 0.5 ? "left" : "right"}` : "center";
+  return off ? `${pan < 0.5 ? "偏左" : "偏右"} ${off}%` : "居中";
 };
 const level = (key: string, scale: Scale, fallback: number): Widget => ({
-  knobs: [{ key, label: "Level", scale, fallback }],
+  knobs: [{ key, label: "电平", scale, fallback }],
 });
 
 /** The widget each control opens, by canonical name; `name` is the method as written. */
@@ -415,7 +415,7 @@ register(family("p", "penv"), () =>
     {
       depth: {
         key: "penv",
-        label: "Depth",
+        label: "深度",
         scale: { min: -24, max: 24, decimals: 1, show: semitones },
         fallback: 0,
       },
@@ -438,7 +438,7 @@ register(["shape"], () => ({
   knobs: [
     {
       key: "shape",
-      label: "Amount",
+      label: "强度",
       scale: { min: 0, max: 0.99, decimals: 2 },
       fallback: 0,
     },
@@ -449,7 +449,7 @@ register(["triode"], () => ({
   knobs: [
     {
       key: "triode",
-      label: "Amount",
+      label: "强度",
       scale: { min: 0, max: 4, decimals: 2 },
       fallback: 0,
     },
@@ -460,7 +460,7 @@ register(["crush"], () => ({
   knobs: [
     {
       key: "crush",
-      label: "Bits",
+      label: "位深",
       scale: { min: 1, max: 16, decimals: 1 },
       fallback: 16,
     },
@@ -471,12 +471,12 @@ register(["coarse"], () => ({
   knobs: [
     {
       key: "coarse",
-      label: "Keeps every",
+      label: "每隔取样",
       scale: {
         min: 1,
         max: 32,
         decimals: 0,
-        show: (v) => `${trim(v, 0)}. sample`,
+        show: (v) => `第 ${trim(v, 0)} 个采样`,
       },
       fallback: 1,
     },
@@ -485,8 +485,8 @@ register(["coarse"], () => ({
 }));
 register(["pw", "pwsweep", "pwrate"], () => ({
   knobs: [
-    { key: "pw", label: "Width", scale: UNIT, fallback: 0.5 },
-    { key: "pwsweep", label: "Wobble", scale: UNIT, fallback: 0 },
+    { key: "pw", label: "宽度", scale: UNIT, fallback: 0.5 },
+    { key: "pwsweep", label: "摆动", scale: UNIT, fallback: 0 },
     rate("pwrate"),
   ],
   picture: (v) =>
@@ -496,14 +496,14 @@ register(["fmi", "fmh"], () => ({
   knobs: [
     {
       key: "fmi",
-      label: "Amount",
+      label: "强度",
       scale: { min: 0, max: 16, curve: "power", decimals: 2 },
       fallback: 0,
       insert: "fm",
     },
     {
       key: "fmh",
-      label: "Ratio",
+      label: "压缩比",
       scale: { min: 0, max: 8, decimals: 2 },
       fallback: 1,
     },
@@ -515,7 +515,7 @@ register(["vib", "vibmod"], () => ({
     rate("vib"),
     {
       key: "vibmod",
-      label: "Depth",
+      label: "深度",
       scale: { min: 0, max: 2, decimals: 2, show: semitones },
       fallback: 0.5,
     },
@@ -525,14 +525,14 @@ register(["vib", "vibmod"], () => ({
 register(["tremolo", "tremolodepth"], () => ({
   knobs: [
     rate("tremolo"),
-    { key: "tremolodepth", label: "Depth", scale: UNIT, fallback: 1 },
+    { key: "tremolodepth", label: "深度", scale: UNIT, fallback: 1 },
   ],
   picture: (v) => wobblePicture(v.num("tremolo"), v.num("tremolodepth")),
 }));
 register(["phaserrate", "phaserdepth"], () => ({
   knobs: [
     rate("phaserrate"),
-    { key: "phaserdepth", label: "Depth", scale: UNIT, fallback: 0.75 },
+    { key: "phaserdepth", label: "深度", scale: UNIT, fallback: 0.75 },
   ],
   picture: (v) => wobblePicture(v.num("phaserrate"), v.num("phaserdepth")),
 }));
@@ -545,7 +545,7 @@ register(["pan"], () => ({
   knobs: [
     {
       key: "pan",
-      label: "Position",
+      label: "位置",
       scale: { ...UNIT, show: side },
       fallback: 0.5,
     },
@@ -558,10 +558,10 @@ register(["velocity"], () => level("velocity", { ...LEVEL, max: 1 }, 1));
 
 const DUCK: Widget = {
   knobs: [
-    { key: "duck#0", label: "Amount", scale: UNIT, fallback: 0.4 },
+    { key: "duck#0", label: "强度", scale: UNIT, fallback: 0.4 },
     {
       key: "duck#1",
-      label: "Release",
+      label: "释音",
       scale: { ...TIME, max: 1 },
       fallback: 0.18,
     },
@@ -771,14 +771,14 @@ export function soundWidget(
     knobs: [
       {
         key: "pw",
-        label: "Width",
+        label: "宽度",
         scale: UNIT,
         fallback: 0.5,
         show: is("pulse"),
       },
       {
         key: "pwsweep",
-        label: "Wobble",
+        label: "摆动",
         scale: UNIT,
         fallback: 0,
         show: is("pulse"),
@@ -786,21 +786,21 @@ export function soundWidget(
       { ...rate("pwrate"), show: is("pulse") },
       {
         key: "unison",
-        label: "Voices",
+        label: "声部数",
         scale: { min: 1, max: 16, decimals: 0 },
         fallback: 5,
         show: is("supersaw"),
       },
       {
         key: "detune",
-        label: "Detune",
+        label: "失谐",
         scale: { min: 0, max: 1, decimals: 2, show: semitones },
         fallback: 0.2,
         show: is("supersaw"),
       },
       {
         key: "noise",
-        label: "Noise",
+        label: "噪声",
         scale: UNIT,
         fallback: 0,
         optional: true,
@@ -810,7 +810,7 @@ export function soundWidget(
       ? [
           {
             key: "sound",
-            label: "Wave",
+            label: "波形",
             options,
             fallback: first.wave,
             own: {
@@ -1015,8 +1015,8 @@ function mount(
       if (knob.optional && reading.kind === "absent") continue;
       if (knob.show && !knob.show(values)) continue;
       if (reading.kind === "range") {
-        const lo = slider(knob, `${knob.label} from`, "lo"),
-          hi = slider(knob, `${knob.label} to`, "hi");
+        const lo = slider(knob, `${knob.label} 起始`, "lo"),
+          hi = slider(knob, `${knob.label} 结束`, "hi");
         rows.append(lo.row, hi.row);
         fill.push(() => {
           const now = readings.get(knob.key);
@@ -1033,7 +1033,7 @@ function mount(
           const now = readings.get(knob.key);
           const text = now?.kind === "code" ? now.text : "";
           code.textContent = text.length > 34 ? `${text.slice(0, 33)}…` : text;
-          code.title = "Set in the code";
+          code.title = "在代码中设置";
         });
       } else {
         const one = slider(knob, knob.label);

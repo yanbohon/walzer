@@ -16,9 +16,9 @@ import { registerSampleMaps, samplePacks } from "../src/score/packs.ts";
 import { applyOptIn, optInEdits } from "../src/ui/opt-in.ts";
 
 const DIRT_LINE =
-  "samples('github:tidalcycles/dirt-samples'); // no overall licence (some folders have their own terms): fetched at runtime, do not ship";
+  "samples('github:tidalcycles/dirt-samples'); // 合集无统一许可证（部分文件夹有各自的条款）：运行时获取，勿随作品发布";
 const MACHINES_LINE =
-  "samples('github:geikha/tidal-drum-machines'); // no licence published: fetched at runtime, do not ship";
+  "samples('github:geikha/tidal-drum-machines'); // 未公布许可证：运行时获取，勿随作品发布";
 
 const compile = (code: string) => compileProgram(evaluate(code));
 
@@ -187,8 +187,8 @@ test("a name or bank the packs hold warns even when another sample map is loaded
     "ext/arpy/0",
     "uzu/bd/0",
   ]);
-  assert.match(before.warnings.join("\n"), /"arpy" is a Dirt-Samples sound/);
-  assert.match(before.warnings.join("\n"), /Bank "RolandTR909"/);
+  assert.match(before.warnings.join("\n"), /"arpy"是Dirt-Samples中的音色/);
+  assert.match(before.warnings.join("\n"), /音色库"RolandTR909"/);
   const { text, result } = paste(code);
   assert.equal(text, `${DIRT_LINE}\n${MACHINES_LINE}\n${code}`);
   assert.deepEqual(ids(result), [
@@ -204,7 +204,7 @@ test("an impulse response from an opt-in pack needs the opt-in too", () => {
   assert.deepEqual(before.needsOptIn, ["dirt"]);
   assert.match(
     before.warnings.join("\n"),
-    /Impulse response "arpy" is a Dirt-Samples sound\. Add samples\('github:tidalcycles\/dirt-samples'\)/,
+    /脉冲响应"arpy"是Dirt-Samples中的音色。添加samples\('github:tidalcycles\/dirt-samples'\)/,
   );
   const after = paste(`$: s("bd").room(0.5).ir("arpy")`).result;
   assert.equal(after.needsOptIn, undefined);

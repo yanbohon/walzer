@@ -26,7 +26,7 @@ for (const arg of args)
     throw new Error(`Unknown option: ${arg}`);
 const file =
   args.find((arg) => !arg.startsWith("--")) ??
-  "examples/melange-fable.music.js";
+  "examples/full-throttle.music.js";
 const mode = args.includes("--wasm") ? "wasm" : "native";
 const intensity = Number(option("intensity") ?? 0.7);
 if (!Number.isFinite(intensity) || intensity < 0 || intensity > 1)

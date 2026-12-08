@@ -32,17 +32,17 @@ test("a control's hover draws what it does and edits the code", async ({
   let help = await hover(page, ".adsr", 0, 2);
   await expect(help.locator(".cw-graph .cw-line").first()).toBeVisible();
   await expect(help.locator(".cw-handle")).toHaveCount(3);
-  await expect(knob(help, "Attack").locator(".cw-value")).toHaveText("10 ms");
-  await expect(knob(help, "Decay").locator(".cw-value")).toHaveText("200 ms");
-  await expect(knob(help, "Sustain").locator(".cw-value")).toHaveText("0.5");
-  await expect(knob(help, "Release").locator(".cw-value")).toHaveText("300 ms");
+  await expect(knob(help, "起音").locator(".cw-value")).toHaveText("10 ms");
+  await expect(knob(help, "衰减").locator(".cw-value")).toHaveText("200 ms");
+  await expect(knob(help, "延音").locator(".cw-value")).toHaveText("0.5");
+  await expect(knob(help, "释音").locator(".cw-value")).toHaveText("300 ms");
 
   // A slider rewrites its part of the value; the keyboard works on it too.
-  const sustain = knob(help, "Sustain").locator("input");
+  const sustain = knob(help, "延音").locator("input");
   await sustain.focus();
   await page.keyboard.press("Home");
   await expect.poll(() => code(page)).toContain('adsr(".01:.2:0:.3")');
-  await expect(knob(help, "Sustain").locator(".cw-value")).toHaveText("0");
+  await expect(knob(help, "延音").locator(".cw-value")).toHaveText("0");
 
   // Dragging a handle of the curve: the corner sets decay and sustain together. The
   // tooltip stays while the pointer is held, also far outside it, and the whole drag is
@@ -77,9 +77,11 @@ test("a control's hover draws what it does and edits the code", async ({
   // A filter: its response, a handle on the cutoff, and controls the chain does not set
   // yet, which are added to the code when used.
   help = await hover(page, ".lpf", 0, 2);
-  await expect(help).toContainText("Low-pass filter");
-  await expect(knob(help, "Cutoff").locator(".cw-value")).toHaveText("800 Hz");
-  await expect(knob(help, "Resonance")).toHaveClass(/cw-unset/);
+  await expect(help).toContainText("低通滤波器");
+  await expect(knob(help, "截止频率").locator(".cw-value")).toHaveText(
+    "800 Hz",
+  );
+  await expect(knob(help, "共振")).toHaveClass(/cw-unset/);
   await help.getByRole("button", { name: "24db" }).click();
   await expect.poll(() => code(page)).toContain('.lpf(800).ftype("24db")');
   await expect(help.getByRole("button", { name: "24db" })).toHaveAttribute(
@@ -92,15 +94,13 @@ test("a control's hover draws what it does and edits the code", async ({
   const filter = written.exec(await code(page))!;
   expect(Number(filter[1])).toBeGreaterThan(800);
   expect(Number(filter[2])).toBeGreaterThan(1);
-  await expect(knob(help, "Resonance")).not.toHaveClass(/cw-unset/);
+  await expect(knob(help, "共振")).not.toHaveClass(/cw-unset/);
 
   // Other controls: a stereo position, a level in decibels, a reverb tail.
   help = await hover(page, ".pan", 0, 2);
-  await expect(knob(help, "Position").locator(".cw-value")).toHaveText(
-    "40% left",
-  );
+  await expect(knob(help, "位置").locator(".cw-value")).toHaveText("偏左 40%");
   help = await hover(page, ".gain", 0, 2);
-  await expect(knob(help, "Level").locator(".cw-value")).toContainText("dB");
+  await expect(knob(help, "电平").locator(".cw-value")).toContainText("dB");
   help = await hover(page, ".room", 0, 2);
   await expect(help.locator(".cw-graph .cw-line")).toBeVisible();
   // A pattern of values is not one value to turn: no slider, the step grid as before.
@@ -141,7 +141,7 @@ test("a synth sound shows its wave and can be swapped for another", async ({
   await open(page, errors);
   await write(page, CODE);
   let help = await hover(page, "sawtooth", 0, 3);
-  await expect(help).toContainText("sawtooth synth");
+  await expect(help).toContainText("sawtooth合成器");
   await expect(help.locator(".cw-graph .cw-line")).toBeVisible();
   await expect(help.getByRole("button", { name: "sawtooth" })).toHaveAttribute(
     "aria-pressed",
@@ -150,14 +150,14 @@ test("a synth sound shows its wave and can be swapped for another", async ({
   // The step grid of the pattern stays below the wave.
   await expect(help.locator(".ph-grid")).toBeVisible();
   // No pulse width for a sawtooth; choosing the pulse wave renames the sound and offers it.
-  await expect(knob(help, "Width")).toHaveCount(0);
+  await expect(knob(help, "宽度")).toHaveCount(0);
   await help.getByRole("button", { name: "pulse" }).click();
   await expect.poll(() => code(page)).toContain('.s("pulse").adsr');
   await expect(help.getByRole("button", { name: "pulse" })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
-  const width = knob(help, "Width").locator("input");
+  const width = knob(help, "宽度").locator("input");
   await width.focus();
   await page.keyboard.press("End");
   await expect.poll(() => code(page)).toContain('.s("pulse").pw(1)');
@@ -183,7 +183,7 @@ test("a click opens the help of a name or a control's value at once and keeps it
     await page.mouse.click(point.x, point.y);
   };
   await click(".lpf", 2);
-  await expect(help).toContainText("Low-pass filter");
+  await expect(help).toContainText("低通滤波器");
   await expect(help.locator(".cw-graph")).toBeVisible();
   // It stays when the pointer leaves, and while its controls are used.
   await page.mouse.move(5, 5);
@@ -199,9 +199,11 @@ test("a click opens the help of a name or a control's value at once and keeps it
   await expect(help).toHaveCount(0);
   // A control's value opens too; a click on another place moves on.
   await click("800", 1);
-  await expect(knob(help, "Cutoff").locator(".cw-value")).toHaveText("800 Hz");
+  await expect(knob(help, "截止频率").locator(".cw-value")).toHaveText(
+    "800 Hz",
+  );
   await click(".pan", 2);
-  await expect(knob(help, "Position")).toBeVisible();
+  await expect(knob(help, "位置")).toBeVisible();
   await expect(help).toHaveCount(1);
   // Typing puts it away.
   await page.keyboard.type(" ");
@@ -210,7 +212,7 @@ test("a click opens the help of a name or a control's value at once and keeps it
   // A click into notes opens their help too, and still places the cursor there: the code
   // keeps the focus, and typing edits the notes and puts the help away.
   await click("c4 e4", 1);
-  await expect(help).toContainText("Note c4: MIDI 60");
+  await expect(help).toContainText("音符c4：MIDI 60");
   await expect(page.locator(".cm-content")).toBeFocused();
   await page.keyboard.type("x");
   await expect(help).toHaveCount(0);
@@ -241,7 +243,7 @@ test("a click into a pattern string opens its help; selecting in it works as bef
   // A click opens the help at once; the code keeps the focus.
   const hh = await at(6);
   await page.mouse.click(hh.x, hh.y);
-  await expect(help).toContainText('Sound "hh"');
+  await expect(help).toContainText('音色"hh"');
   await expect(help.locator(".ph-step").first()).toBeVisible();
   await expect(page.locator(".cm-content")).toBeFocused();
   // A double-click selects the word and closes the help; typing replaces the word.
@@ -262,12 +264,14 @@ test("turning a control while the song plays is heard from the next cycle", asyn
   await write(page, CODE);
   await playing(page);
   const help = await hover(page, ".gain", 0, 2);
-  const level = knob(help, "Level").locator("input");
+  const level = knob(help, "电平").locator("input");
   // Dragged well past the tooltip's edge: the slider keeps the pointer.
   await drag(page, level, -400, 60);
   await expect(help).toBeVisible();
   await expect.poll(() => code(page)).toContain(".gain(0)");
-  await expect(page.locator("#compile-state")).toHaveText(/live from bar \d+/);
+  await expect(page.locator("#compile-state")).toHaveText(
+    /自第 \d+ 小节起生效/,
+  );
   await page.locator("#stop").click();
   expect(errors).toEqual([]);
 });

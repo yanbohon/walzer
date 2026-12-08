@@ -18,7 +18,7 @@ const code = (page: Page) =>
   });
 
 async function ready(page: Page) {
-  await expect(page.locator("#compile-state")).toHaveText("compiles");
+  await expect(page.locator("#compile-state")).toHaveText("编译通过");
   await expect(page.locator("#roll")).toHaveAttribute(
     "data-waveforms",
     "ready",

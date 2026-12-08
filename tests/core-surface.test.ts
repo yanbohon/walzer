@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { controlNames } from "../src/pattern/controls.ts";
 import { toModule } from "../src/pattern/convert.ts";
 import { CONTROL_HELP } from "../src/ui/help/controls.ts";
-import { CORE } from "../src/ui/help/core.ts";
+import { CORE, EXPERIMENTAL } from "../src/ui/help/core.ts";
 import { FUNCTIONS } from "../src/ui/help/functions.ts";
 import { completions, isExperimental, nameHelp } from "../src/ui/help/index.ts";
 
@@ -103,7 +103,7 @@ const SHIPPED: { name: string; code: string }[] = [
 
 test("the shipped material is found", () => {
   const names = SHIPPED.map((s) => s.name);
-  assert.equal(names.filter((n) => n.startsWith("examples/")).length, 18);
+  assert.equal(names.filter((n) => n.startsWith("examples/")).length, 1);
   assert.ok(names.includes("web/embed.ts"));
   assert.ok(names.filter((n) => n.startsWith("help snippet")).length >= 5);
   assert.ok(names.filter((n) => n.startsWith("docs/API.md")).length >= 4);
@@ -120,7 +120,7 @@ test("after a dot, an alias that is also a control is described as the control",
   const member = nameHelp("density", { member: true })!;
   assert.match(member[0]!, /^\.density\(/);
   assert.match(member.join("\n"), /crackle/);
-  assert.match(nameHelp("density")![0]!, /Plays faster/);
+  assert.match(nameHelp("density")![0]!, /加快播放/);
   const { methods } = completions();
   assert.deepEqual(
     methods
@@ -140,6 +140,13 @@ test("every CORE name is used by shipped material or named in the language refer
     );
   // Written by the editor itself, not by the material (Labels to Module).
   const written = new Set(["m", "mini"]);
+  // Used by the upstream example songs this fork replaced with its own; they stay core
+  // so hover help and completions don't start calling them experimental.
+  for (const name of `ar dec delays det dfb drive fmap fmattack fmdec fmdecay fmsus
+    fmsustain ftype kcutoff krush lpa lpd lpdecay lpdepth lpe lpr lps lpsustain lpsync
+    noise nudge patt pcurve pdec pwrate pwsweep rdim rel rlp roomdim roompredelay sus
+    transient tremolodepth triode vel`.split(/\s+/))
+    written.add(name);
   assert.deepEqual(
     [...CORE].filter((n) => !shipped.has(n) && !named(n) && !written.has(n)),
     [],
@@ -166,7 +173,7 @@ for (const { name, code } of SHIPPED)
   });
 
 test("hover help and completions tag the names outside CORE", () => {
-  const tag = "Experimental: kept for pasted code, no guarantee.";
+  const tag = EXPERIMENTAL;
   const extra = FUNCTIONS.find((f) => isExperimental(f.name))!;
   assert.ok(extra, "some function is experimental");
   assert.ok(nameHelp(extra.name)!.includes(tag), extra.name);
