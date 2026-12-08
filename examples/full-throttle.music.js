@@ -1,8 +1,3 @@
-// Full Throttle：Vibe42 三十秒像素科技发布片的配乐和音效，128 BPM × 16 小节，只播一遍。
-// 移植自 yanbohon/movie8：audio/music（theme.py 的和声与动机、score.py 的编排）和
-// audio/visual_events.json 的 296 个画面事件（打字、计时器、推送、电弧、砸字、光束……）。
-// 0–2 深夜前奏 · 2 追城 · 3 车厢 · 4–7 主律动与芯片主旋律（6 进隧道，7 日出）
-// 8–9 铺垫 · 10–13 落拍，主旋律高八度 · 14–15 logo：F# 大三和弦与钟琴「声音 logo」。
 import { chord, n, note, rand, s, saw, setcpm, song, stack } from "walzerjs";
 
 setcpm(128 / 4);

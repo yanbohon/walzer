@@ -40,7 +40,7 @@ const known: Record<
     kind: "像素科技发布片",
     text: "F# 小调的 30 秒发布片配乐：芯片琶音、supersaw 落拍，片尾钟琴声音 logo。",
     color: "#3fd3a6",
-    notes: {},
+    notes: { "": "移植自 movie8 的发布片配乐与音效，只播一遍。" },
   },
 };
 const fallbackColors = ["#9ff0d6", "#ff9aa6", "#a3a7b0", "#ffaa3c"];
