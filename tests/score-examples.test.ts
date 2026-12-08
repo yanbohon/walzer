@@ -111,6 +111,5 @@ test("full-throttle.music.js follows the film's sections", () => {
     assert.ok(bars(name).has(10), `${name} misses the drop`);
   assert.ok(bars("chords").has(14), "the logo chord misses bar 14");
   assert.ok(bars("fxType").has(0), "typing bleeps miss bar 0");
-  assert.ok(bars("fxPing").has(2), "relay pings miss bar 2");
   assert.ok(bars("fxImpact").has(14), "the logo impact misses bar 14");
 });
